@@ -557,6 +557,16 @@ const THEMES = {
     fallColors: ["#e3c77a", "#f5ecda", "#f28bb5", "#c5a253", "#b5d3f0"],
     sparkle: ["#e3c77a", "#f5ecda"],      // extra burst colors (mixed with the cell color)
     snow: "rgba(245,236,218,.5)",         // null = no snow
+    palette: [                            // player colors, one per symbol slot (★ ● ♥ ◆ ▲ ✚ ■ ✦)
+      { c: "#b8860b", name: "Doré" },
+      { c: "#22386b", name: "Navy" },
+      { c: "#f28bb5", name: "Rose bonbon" },
+      { c: "#5c1424", name: "Bordeaux" },
+      { c: "#b5d3f0", name: "Bleu pastel" },
+      { c: "#2f6b47", name: "Vert sapin" },
+      { c: "#bfa077", name: "Beige" },
+      { c: "#e01e37", name: "Rouge vif" },
+    ],
     garland: true,                        // gold garland with bows on the waiting screen
   },
   simple: {
@@ -576,6 +586,16 @@ const THEMES = {
     sparkle: ["#ffffff", "#9db4f0"],
     snow: null,
     garland: false,
+    palette: [                            // Okabe-Ito: the reference colorblind-safe palette
+      { c: "#e69f00", name: "Orange" },
+      { c: "#0072b2", name: "Bleu" },
+      { c: "#cc79a7", name: "Rose" },
+      { c: "#d55e00", name: "Vermillon" },
+      { c: "#56b4e9", name: "Bleu ciel" },
+      { c: "#009e73", name: "Vert" },
+      { c: "#f0e442", name: "Jaune" },
+      { c: "#000000", name: "Noir" },
+    ],
   },
 };
 const DEFAULT_THEME = "noel";
@@ -583,7 +603,15 @@ let THEME = THEMES[DEFAULT_THEME];
 
 function applyTheme(id) {
   if (!THEMES[id]) id = DEFAULT_THEME;
+  const oldPalette = PALETTE;
   THEME = THEMES[id];
+  setPalette(THEME);
+  // Players keep their slot (and symbol): take the new theme's color for the same slot
+  document.querySelectorAll(".player-row").forEach((row) => {
+    const slot = oldPalette.indexOf(row.dataset.color?.toLowerCase());
+    if (slot >= 0 && PALETTE[slot]) setRowColor(row, PALETTE[slot]);
+  });
+  closePalette();
   document.documentElement.dataset.theme = id;
   $("themeSelect").value = id;
   const [plain, hi] = THEME.title;
@@ -594,22 +622,19 @@ function applyTheme(id) {
   Object.entries(THEME.messages).forEach(([k, v]) => ($(k).dataset.default = v));
   document.body.classList.toggle("no-garland", !THEME.garland);
 }
-// Theme palette (bordeaux, navy, fir green, beige, candy pink, gold, pastel blue). Each shade was tuned
-// so that every pair stays clearly apart even when simulated for protanopia, deuteranopia and tritanopia,
-// and stays apart from the beige hidden cells and the white culture cells. Each color also has a
-// unique SYMBOL so nobody ever relies on color alone. Ordered so light and dark colors alternate.
-const PALETTE_NAMED = [
-  { c: "#b8860b", name: "Doré",        sym: "★" },        // ★
-  { c: "#22386b", name: "Navy",        sym: "●" },        // ●
-  { c: "#f28bb5", name: "Rose bonbon", sym: "♥︎" },  // ♥
-  { c: "#5c1424", name: "Bordeaux",    sym: "◆" },        // ◆
-  { c: "#b5d3f0", name: "Bleu pastel", sym: "▲" },        // ▲
-  { c: "#2f6b47", name: "Vert sapin",  sym: "✚" },        // ✚
-  { c: "#bfa077", name: "Beige",       sym: "■" },        // ■
-  { c: "#e01e37", name: "Rouge vif",   sym: "✦" },        // ✦
-];
+// Player colors. Each theme has its own palette (THEMES.*.palette) with the same 8 SLOTS:
+// slot i always carries SYMBOLS[i], so when the theme changes every player keeps their slot
+// and symbol and just takes that theme's color for it. Each palette is checked to stay
+// distinguishable when simulated for protanopia, deuteranopia and tritanopia (and from the
+// hidden cells and the white culture cells); the symbols mean nobody relies on color alone.
+const SYMBOLS = ["\u2605", "\u25CF", "\u2665\uFE0E", "\u25C6", "\u25B2", "\u271A", "\u25A0", "\u2726"]; // ★ ● ♥ ◆ ▲ ✚ ■ ✦
 const WHITE_SYM = "?";
-const PALETTE = PALETTE_NAMED.map((p) => p.c);
+let PALETTE_NAMED = [];
+let PALETTE = [];
+function setPalette(theme) {
+  PALETTE_NAMED = theme.palette.map((p, i) => ({ c: p.c.toLowerCase(), name: p.name, sym: SYMBOLS[i] }));
+  PALETTE = PALETTE_NAMED.map((p) => p.c);
+}
 const colorName = (c) => PALETTE_NAMED.find((p) => p.c === c.toLowerCase())?.name;
 const colorSym = (c) => c.toLowerCase() === WHITE ? WHITE_SYM : (PALETTE_NAMED.find((p) => p.c === c.toLowerCase())?.sym || "");
 
