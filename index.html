@@ -3,88 +3,129 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz de Noël</title>
+<title>Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
-  /* Coquette × Ralph Lauren Christmas: tartan, cream paper, gold trims, bows */
-  :root {
-    --burgundy: #6b1a2a;
-    --burgundy-2: #8a2438;
-    --navy: #14213d;
-    --fir: #1f3d2b;
-    --cream: #f5ecda;
-    --cream-2: #fffaf0;
-    --beige: #e6d5b8;
-    --gold: #c5a253;
-    --gold-light: #e3c77a;
-    --text: #f5ecda;        /* on dark background */
-    --ink: #14213d;         /* on cream */
-    --muted: #5a3a22;
+  /* =====================================================================
+     THEMES
+     Every color / decoration that depends on the theme is a CSS variable.
+     To add a theme: copy a [data-theme] block below, give it a new id,
+     change the values, then add a matching entry to THEMES in the script.
+     ===================================================================== */
+  :root, [data-theme="noel"] {
+    /* Coquette × Ralph Lauren Christmas: tartan, cream paper, gold trims, bows */
+    --primary: #6b1a2a;        /* burgundy: buttons, numbers, titles on cream */
+    --primary-2: #8a2438;
+    --bg: #14213d;             /* page background (navy) */
+    --secondary: #1f3d2b;      /* fir green accents */
+    --surface: #f5ecda;        /* cards, panels (cream) */
+    --surface-2: #fffaf0;      /* inputs, hover */
+    --surface-3: #efe2c8;      /* summary box */
+    --input-border: #d9c49a;
+    --cell-bg: #e6d5b8;           /* hidden cell (beige) */
+    --trim: #c5a253;           /* gold trims */
+    --trim-light: #e3c77a;
+    --text: #f5ecda;           /* text on the dark background */
+    --ink: #14213d;            /* text on surfaces */
+    --muted: #5a3a22;          /* secondary text on surfaces (chocolate) */
+    --shade: #0a101e;          /* overlays */
     --radius: 14px;
     --serif: "Playfair Display", Georgia, "Times New Roman", serif;
     --body: "Lora", Georgia, serif;
+    --ornament: "🎀";          /* in front of panel titles and on top of the big cards */
+    --cell-deco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 36'%3E%3Cg fill='none' stroke='%236b1a2a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M57 12 C51 3 40 2 40 8.5 C40 15 51 15.5 57 13.5'/%3E%3Cpath d='M63 12 C69 3 80 2 80 8.5 C80 15 69 15.5 63 13.5'/%3E%3Cpath d='M58 15 C54 22 47 24 40 21 C33 18 27 19 22 24 C17 29 10 30 4 26'/%3E%3Cpath d='M62 15 C66 22 73 24 80 21 C87 18 93 19 98 24 C103 29 110 30 116 26'/%3E%3C/g%3E%3Ccircle cx='60' cy='12.8' r='3.2' fill='%236b1a2a'/%3E%3C/svg%3E");          /* drawing on top of hidden cells (none = no drawing) */
+    --cell-num-offset: .14;    /* pushes the number down to make room for --cell-deco */
+    --page-bg:
+      radial-gradient(ellipse at 50% 0%, transparent 0%, color-mix(in srgb, var(--shade) 75%, transparent) 85%),
+      repeating-linear-gradient(90deg, transparent 0 34px, color-mix(in srgb, var(--primary) 22%, transparent) 34px 40px, transparent 40px 120px),
+      repeating-linear-gradient(0deg,  transparent 0 34px, color-mix(in srgb, var(--primary) 22%, transparent) 34px 40px, transparent 40px 120px),
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--secondary) 35%, transparent) 0 60px, transparent 60px 120px),
+      repeating-linear-gradient(0deg,  color-mix(in srgb, var(--secondary) 35%, transparent) 0 60px, transparent 60px 120px),
+      repeating-linear-gradient(90deg, transparent 0 90px, color-mix(in srgb, var(--trim) 14%, transparent) 90px 91px, transparent 91px 120px),
+      repeating-linear-gradient(0deg,  transparent 0 90px, color-mix(in srgb, var(--trim) 14%, transparent) 90px 91px, transparent 91px 120px);
+    --waiting-bg: radial-gradient(ellipse at center, #1a2f24, #0a101e);
   }
+
+  [data-theme="simple"] {
+    /* Simple: clean, flat, dark slate with a single blue accent */
+    --primary: #2f5bd3;
+    --primary-2: #3d6be0;
+    --bg: #1b1f27;
+    --secondary: #3a4150;
+    --surface: #ffffff;
+    --surface-2: #f4f6fa;
+    --surface-3: #eef1f7;
+    --input-border: #d5dae4;
+    --cell-bg: #e9edf4;
+    --trim: #c9d0dc;
+    --trim-light: #9db4f0;
+    --text: #f2f4f8;
+    --ink: #1b1f27;
+    --muted: #586174;
+    --shade: #0d1015;
+    --radius: 12px;
+    --serif: system-ui, "Segoe UI", Roboto, sans-serif;
+    --body: system-ui, "Segoe UI", Roboto, sans-serif;
+    --ornament: "";
+    --cell-deco: none;
+    --cell-num-offset: 0;
+    --page-bg: radial-gradient(ellipse at 50% 0%, #262c38 0%, #1b1f27 70%);
+    --waiting-bg: radial-gradient(ellipse at center, #232833, #0d1015);
+  }
+
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body { font-variant-numeric: lining-nums;
     font-family: var(--body);
     color: var(--text);
     overflow-x: hidden;
-    background-color: var(--navy);
-    background-image:
-      radial-gradient(ellipse at 50% 0%, rgba(31,61,43,.0) 0%, rgba(10,16,30,.75) 85%),
-      repeating-linear-gradient(90deg, transparent 0 34px, rgba(107,26,42,.22) 34px 40px, transparent 40px 120px),
-      repeating-linear-gradient(0deg,  transparent 0 34px, rgba(107,26,42,.22) 34px 40px, transparent 40px 120px),
-      repeating-linear-gradient(90deg, rgba(31,61,43,.35) 0 60px, transparent 60px 120px),
-      repeating-linear-gradient(0deg,  rgba(31,61,43,.35) 0 60px, transparent 60px 120px),
-      repeating-linear-gradient(90deg, transparent 0 90px, rgba(197,162,83,.14) 90px 91px, transparent 91px 120px),
-      repeating-linear-gradient(0deg,  transparent 0 90px, rgba(197,162,83,.14) 90px 91px, transparent 91px 120px);
+    background-color: var(--bg);
+    background-image: var(--page-bg);
     background-attachment: fixed;
   }
   #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
   .wrap { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 24px; }
   h1 {
     margin: 0; font-family: var(--serif); font-weight: 800; font-size: 2.6rem; letter-spacing: .01em;
-    color: var(--cream); text-shadow: 0 2px 0 rgba(0,0,0,.35);
+    color: var(--surface); text-shadow: 0 2px 0 rgba(0,0,0,.35);
   }
-  h1 em { font-style: italic; font-weight: 700; color: var(--gold-light); }
+  h1 em { font-style: italic; font-weight: 700; color: var(--trim-light); }
   h1 .bear { font-size: .9em; margin-right: 6px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
   .subtitle {
-    margin: 4px 0 24px; font-style: italic; color: var(--beige); opacity: .9;
+    margin: 4px 0 24px; font-style: italic; color: var(--cell-bg); opacity: .9;
     display: flex; align-items: center; gap: 10px;
   }
-  .subtitle::after { content: ""; flex: 0 0 120px; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); }
+  .subtitle::after { content: ""; flex: 0 0 120px; height: 1px; background: linear-gradient(90deg, var(--trim), transparent); }
   .hidden { display: none !important; }
 
   /* ---------- Setup ---------- */
   .setup { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; }
   @media (max-width: 900px) { .setup { grid-template-columns: 1fr; } }
   .card {
-    --muted: #5a3a22;
-    position: relative; background: var(--cream); color: var(--ink); border-radius: var(--radius); padding: 26px;
-    border: 1px solid var(--gold); outline: 1px solid rgba(197,162,83,.55); outline-offset: -8px;
+    position: relative; background: var(--surface); color: var(--ink); border-radius: var(--radius); padding: 26px;
+    border: 1px solid var(--trim); outline: 1px solid color-mix(in srgb, var(--trim) 55%, transparent); outline-offset: -8px;
     box-shadow: 0 14px 30px rgba(0,0,0,.35);
   }
-  .card h2 { margin: 0 0 18px; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.45rem; color: var(--burgundy); }
-  .card h2::before { content: "🎀 "; font-style: normal; }
+  .card h2 { margin: 0 0 18px; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.45rem; color: var(--primary); }
+  .card h2::before { content: var(--ornament) " "; font-style: normal; }
   .player-row { display: grid; grid-template-columns: 44px 1fr 1fr 36px; gap: 8px; margin-bottom: 8px; align-items: center; }
   input[type=text], input[type=number] {
-    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #d9c49a;
-    background: var(--cream-2); color: var(--ink); font: inherit; font-size: 1rem;
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--input-border);
+    background: var(--surface-2); color: var(--ink); font: inherit; font-size: 1rem;
   }
-  input[type=text]:focus, input[type=number]:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
-  input[type=checkbox] { accent-color: var(--burgundy); width: 18px; height: 18px; }
+  input[type=text]:focus, input[type=number]:focus { outline: 2px solid var(--trim); outline-offset: 1px; }
+  input[type=checkbox] { accent-color: var(--primary); width: 18px; height: 18px; }
   .color-btn {
     width: 44px; height: 42px; padding: 0; border-radius: 10px; background: var(--c);
-    border: 2px solid var(--gold); box-shadow: inset 0 -3px 0 rgba(0,0,0,.2);
+    border: 2px solid var(--trim); box-shadow: inset 0 -3px 0 rgba(0,0,0,.2);
     font-size: 1.2rem; font-weight: 900;
   }
-  .color-btn:hover { background: var(--c); border-color: var(--burgundy); }
+  .color-btn:hover { background: var(--c); border-color: var(--primary); }
   .palette-pop {
     position: fixed; z-index: 60; display: grid; grid-template-columns: repeat(4, 40px); gap: 8px;
-    padding: 12px; background: var(--cream); border-radius: 14px; border: 1px solid var(--gold);
+    padding: 12px; background: var(--surface); border-radius: 14px; border: 1px solid var(--trim);
     box-shadow: 0 12px 30px rgba(0,0,0,.45); animation: popIn .15s ease;
   }
   @keyframes popIn { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
@@ -92,55 +133,61 @@
     position: relative; width: 40px; height: 40px; padding: 0; border-radius: 10px; background: var(--c);
     border: 2px solid transparent; font-size: 1.1rem; font-weight: 900; color: rgba(255,255,255,.9);
   }
-  .palette-pop button:hover:not(:disabled) { background: var(--c); transform: scale(1.12); border-color: var(--navy); }
-  .palette-pop button.current { border-color: var(--cream); box-shadow: 0 0 0 2px var(--burgundy); }
+  .palette-pop button:hover:not(:disabled) { background: var(--c); transform: scale(1.12); border-color: var(--bg); }
+  .palette-pop button.current { border-color: var(--surface); box-shadow: 0 0 0 2px var(--primary); }
   .palette-pop button:disabled { opacity: .22; cursor: not-allowed; }
   .field { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
   .field label { color: var(--muted); }
   .field input[type=number] { width: 100px; text-align: center; }
   .field .hosts-input { width: 220px; }
+  select {
+    width: 220px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--input-border);
+    background: var(--surface-2); color: var(--ink); font: inherit; font-size: 1rem; cursor: pointer;
+  }
+  select:focus { outline: 2px solid var(--trim); outline-offset: 1px; }
+  body.no-garland .waiting-garland, body.no-garland .garland-bow { display: none; }
   .messages-card { grid-column: 1 / -1; }
   .messages-hint { margin: -8px 0 16px; color: var(--muted); font-style: italic; font-size: .95rem; }
   .messages-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
   @media (max-width: 900px) { .messages-grid { grid-template-columns: 1fr; } }
-  .msg-group h3 { margin: 0 0 10px; font-family: var(--serif); font-size: 1.1rem; color: var(--fir); }
+  .msg-group h3 { margin: 0 0 10px; font-family: var(--serif); font-size: 1.1rem; color: var(--secondary); }
   .msg { display: block; margin-bottom: 12px; color: var(--muted); }
   .msg small { font-style: italic; opacity: .8; }
   .msg input { margin-top: 5px; }
   .check { display: flex; gap: 10px; align-items: center; color: var(--muted); margin-bottom: 14px; cursor: pointer; }
-  .summary { background: #efe2c8; border: 1px dashed var(--gold); border-radius: 10px; padding: 14px; margin: 18px 0; line-height: 1.6; }
-  .summary b { color: var(--burgundy); font-family: var(--serif); font-size: 1.5rem; }
+  .summary { background: var(--surface-3); border: 1px dashed var(--trim); border-radius: 10px; padding: 14px; margin: 18px 0; line-height: 1.6; }
+  .summary b { color: var(--primary); font-family: var(--serif); font-size: 1.5rem; }
 
   button {
     font: inherit; cursor: pointer; border-radius: 999px; padding: 10px 18px;
-    background: var(--cream); color: var(--ink); border: 1px solid var(--gold);
+    background: var(--surface); color: var(--ink); border: 1px solid var(--trim);
     transition: transform .1s, background .2s, box-shadow .2s;
   }
-  button:hover { background: var(--cream-2); box-shadow: 0 0 0 3px rgba(197,162,83,.25); }
+  button:hover { background: var(--surface-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--trim) 25%, transparent); }
   button:active { transform: scale(.97); }
   button.primary {
-    background: linear-gradient(180deg, var(--burgundy-2), var(--burgundy)); color: var(--cream);
-    font-family: var(--serif); font-weight: 600; letter-spacing: .02em; border-color: var(--gold-light);
+    background: linear-gradient(180deg, var(--primary-2), var(--primary)); color: var(--surface);
+    font-family: var(--serif); font-weight: 600; letter-spacing: .02em; border-color: var(--trim-light);
   }
-  button.primary:hover { background: linear-gradient(180deg, #9c2b41, var(--burgundy-2)); }
+  button.primary:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--primary-2) 85%, white), var(--primary-2)); }
   button.icon { padding: 0; width: 36px; height: 36px; font-size: 1.1rem; color: var(--muted); background: transparent; border-color: transparent; }
-  button.icon:hover { color: var(--burgundy); background: rgba(107,26,42,.08); box-shadow: none; }
+  button.icon:hover { color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, transparent); box-shadow: none; }
   button:disabled { opacity: .4; cursor: not-allowed; }
   .big { width: 100%; padding: 14px; font-size: 1.2rem; }
 
   /* ---------- Game ---------- */
   .topbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
   .topbar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .status { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--cream); }
-  .status .count { color: var(--gold-light); font-style: italic; font-variant-numeric: lining-nums tabular-nums; }
-  .progress { height: 4px; background: rgba(245,236,218,.15); border-radius: 2px; overflow: hidden; margin-bottom: 18px; }
-  .progress > div { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); width: 0; }
+  .status { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--surface); }
+  .status .count { color: var(--trim-light); font-style: italic; font-variant-numeric: lining-nums tabular-nums; }
+  .progress { height: 4px; background: color-mix(in srgb, var(--surface) 15%, transparent); border-radius: 2px; overflow: hidden; margin-bottom: 18px; }
+  .progress > div { height: 100%; background: linear-gradient(90deg, var(--trim), var(--trim-light)); width: 0; }
 
   body.playing .wrap { max-width: none; }
   .grid { display: grid; gap: 10px; justify-content: center; --cell: 120px; }
-  .zoom { display: flex; gap: 2px; background: var(--cream); border: 1px solid var(--gold); border-radius: 999px; }
+  .zoom { display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--trim); border-radius: 999px; }
   .zoom button { background: transparent; border-color: transparent; padding: 10px 12px; min-width: 40px; }
-  .zoom button:hover { background: var(--cream-2); box-shadow: none; }
+  .zoom button:hover { background: var(--surface-2); box-shadow: none; }
   .zoom #zoomFit { font-variant-numeric: lining-nums tabular-nums; min-width: 64px; }
 
   /* Hidden cell: plain beige card with a burgundy line-art bow on top, its tails waving across the cell */
@@ -148,22 +195,22 @@
     position: relative; aspect-ratio: 1; border-radius: calc(var(--cell) * .1);
     display: flex; align-items: center; justify-content: center;
     font-family: var(--serif); font-size: calc(var(--cell) * .36); font-weight: 800;
-    cursor: pointer; user-select: none; color: var(--burgundy);
-    background-color: var(--beige);
-    border: 2px solid rgba(197,162,83,.75);
+    cursor: pointer; user-select: none; color: var(--primary);
+    background-color: var(--cell-bg);
+    border: 2px solid color-mix(in srgb, var(--trim) 75%, transparent);
     box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.35);
     transition: background-color .5s, transform .15s, opacity .3s;
     perspective: 600px;
   }
   .cell .num { position: relative; z-index: 1; line-height: 1; }
-  .cell:not(.shown) .num { color: var(--burgundy); font-size: calc(var(--cell) * .34); margin-top: calc(var(--cell) * .14); }
+  .cell:not(.shown) .num { color: var(--primary); font-size: calc(var(--cell) * .34); margin-top: calc(var(--cell) * var(--cell-num-offset)); }
   .cell:not(.shown)::before {
     content: ""; position: absolute; left: 50%; top: 6%; transform: translateX(-50%); pointer-events: none;
     width: calc(var(--cell) * .86); height: calc(var(--cell) * .26);
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 36'%3E%3Cg fill='none' stroke='%236b1a2a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M57 12 C51 3 40 2 40 8.5 C40 15 51 15.5 57 13.5'/%3E%3Cpath d='M63 12 C69 3 80 2 80 8.5 C80 15 69 15.5 63 13.5'/%3E%3Cpath d='M58 15 C54 22 47 24 40 21 C33 18 27 19 22 24 C17 29 10 30 4 26'/%3E%3Cpath d='M62 15 C66 22 73 24 80 21 C87 18 93 19 98 24 C103 29 110 30 116 26'/%3E%3C/g%3E%3Ccircle cx='60' cy='12.8' r='3.2' fill='%236b1a2a'/%3E%3C/svg%3E") center / contain no-repeat;
+    background: var(--cell-deco) center / contain no-repeat;
   }
   .cell:hover { transform: translateY(-2px); }
-  .cell.shown { background-color: var(--c); background-image: none; color: var(--fg); border-color: rgba(245,236,218,.6); }
+  .cell.shown { background-color: var(--c); background-image: none; color: var(--fg); border-color: color-mix(in srgb, var(--surface) 60%, transparent); }
   .cell.flip { animation: flip .45s ease; }
   @keyframes flip { 0% { transform: rotateY(0); } 50% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
   .cell.done { opacity: .28; }
@@ -184,27 +231,27 @@
 
   /* ---------- Gamepad ---------- */
   body.gp-active .cell.gp-focus {
-    outline: 4px solid var(--gold-light); outline-offset: 3px; transform: scale(1.06); z-index: 2;
-    box-shadow: 0 0 0 8px rgba(227,199,122,.25), 0 8px 20px rgba(0,0,0,.45);
+    outline: 4px solid var(--trim-light); outline-offset: 3px; transform: scale(1.06); z-index: 2;
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--trim-light) 25%, transparent), 0 8px 20px rgba(0,0,0,.45);
   }
   body.gp-active .cell.gp-focus.done { opacity: .6; }
-  body.gp-active button.gp-focus-btn { outline: 3px solid var(--gold-light); outline-offset: 3px; position: relative; z-index: 2; }
+  body.gp-active button.gp-focus-btn { outline: 3px solid var(--trim-light); outline-offset: 3px; position: relative; z-index: 2; }
   body.gp-zone-bar .cell.gp-focus { outline: none !important; transform: none !important; box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.35) !important; }
 
   /* ---------- Confirm modal & toast ---------- */
-  .modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(10,16,30,.7); }
+  .modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--shade) 70%, transparent); }
   .modal-box {
-    background: var(--cream); color: var(--ink); border-radius: 18px; padding: 30px 34px; max-width: 440px; text-align: center;
-    border: 1px solid var(--gold); outline: 1px solid rgba(197,162,83,.55); outline-offset: -8px;
+    background: var(--surface); color: var(--ink); border-radius: 18px; padding: 30px 34px; max-width: 440px; text-align: center;
+    border: 1px solid var(--trim); outline: 1px solid color-mix(in srgb, var(--trim) 55%, transparent); outline-offset: -8px;
     box-shadow: 0 20px 50px rgba(0,0,0,.5); animation: popIn .15s ease;
   }
   .modal-box p { margin: 0 0 22px; font-family: var(--serif); font-size: 1.25rem; line-height: 1.5; }
   .modal-box .row { display: flex; gap: 12px; justify-content: center; }
   .modal-box button { min-width: 120px; }
-  .modal-box button.gp-focus-btn { outline: 3px solid var(--burgundy) !important; }
+  .modal-box button.gp-focus-btn { outline: 3px solid var(--primary) !important; }
   .toast {
     position: fixed; left: 50%; bottom: 24px; z-index: 70; transform: translate(-50%, 20px);
-    background: var(--cream); color: var(--ink); border: 1px solid var(--gold); border-radius: 12px;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--trim); border-radius: 12px;
     padding: 12px 18px; box-shadow: 0 10px 30px rgba(0,0,0,.4); opacity: 0; transition: opacity .3s, transform .3s;
     pointer-events: none; text-align: center; line-height: 1.5;
   }
@@ -215,73 +262,73 @@
   .waiting {
     position: fixed; inset: 0; z-index: 85; display: flex; flex-direction: column; align-items: center; justify-content: center;
     cursor: pointer; overflow: hidden; text-align: center; padding: 24px;
-    background: radial-gradient(ellipse at center, #1a2f24, #0a101e);
+    background: var(--waiting-bg);
     transition: opacity .6s ease;
   }
   .waiting.leaving { opacity: 0; pointer-events: none; }
   .waiting-card {
     /* No card: text sits directly on the dark background, soft tones for a dimmed room */
-    position: relative; z-index: 2; color: var(--beige); max-width: min(900px, 92vw);
+    position: relative; z-index: 2; color: var(--cell-bg); max-width: min(900px, 92vw);
     animation: fadeUp 1.4s ease .1s both;
   }
   .waiting-bear { font-size: 4.2rem; line-height: 1; display: inline-block; animation: sway 3.2s ease-in-out infinite; transform-origin: 50% 90%; opacity: .9; }
   @keyframes sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-  .waiting-kicker { margin: 18px 0 6px; font-size: .95rem; letter-spacing: .4em; text-transform: uppercase; color: rgba(230,213,184,.6); }
+  .waiting-kicker { margin: 18px 0 6px; font-size: .95rem; letter-spacing: .4em; text-transform: uppercase; color: color-mix(in srgb, var(--cell-bg) 60%, transparent); }
   .waiting-title {
     margin: 0; font-family: var(--serif); font-weight: 800; line-height: 1.05; text-shadow: 0 2px 12px rgba(0,0,0,.4);
-    font-size: clamp(3rem, 8vw, 6rem); color: var(--cream);
+    font-size: clamp(3rem, 8vw, 6rem); color: var(--surface);
   }
-  .waiting-title em { font-style: italic; font-weight: 700; color: var(--gold-light); }
+  .waiting-title em { font-style: italic; font-weight: 700; color: var(--trim-light); }
   .waiting-hosts {
-    margin: 14px 0 0; font-family: var(--serif); font-style: italic; font-size: clamp(1.6rem, 3.8vw, 2.6rem); color: var(--beige);
+    margin: 14px 0 0; font-family: var(--serif); font-style: italic; font-size: clamp(1.6rem, 3.8vw, 2.6rem); color: var(--cell-bg);
   }
-  .waiting-hosts .amp { color: var(--gold); font-style: normal; margin: 0 .15em; }
-  .waiting-orn { display: block; margin: 26px auto 20px; color: var(--gold); letter-spacing: .5em; font-size: .95rem; opacity: .8; }
-  .waiting-hint { margin: 0; font-style: italic; color: rgba(230,213,184,.55); animation: breathe 2.4s ease-in-out infinite; }
+  .waiting-hosts .amp { color: var(--trim); font-style: normal; margin: 0 .15em; }
+  .waiting-orn { display: block; margin: 26px auto 20px; color: var(--trim); letter-spacing: .5em; font-size: .95rem; opacity: .8; }
+  .waiting-hint { margin: 0; font-style: italic; color: color-mix(in srgb, var(--cell-bg) 55%, transparent); animation: breathe 2.4s ease-in-out infinite; }
   @keyframes breathe { 0%,100% { opacity: .35; } 50% { opacity: .8; } }
   .waiting-garland { position: absolute; top: 0; left: 0; right: 0; height: 70px; z-index: 1; pointer-events: none; }
   .twinkle {
-    position: absolute; z-index: 1; pointer-events: none; color: var(--gold-light);
+    position: absolute; z-index: 1; pointer-events: none; color: var(--trim-light);
     animation: twinkle var(--d) ease-in-out var(--delay) infinite;
   }
   @keyframes twinkle { 0%,100% { opacity: .1; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.1); } }
   .waitingLink { display: block; margin: 12px auto 0; background: transparent; border-color: transparent; color: var(--muted); font-style: italic; }
-  .waitingLink:hover { background: rgba(107,26,42,.06); box-shadow: none; }
+  .waitingLink:hover { background: color-mix(in srgb, var(--primary) 6%, transparent); box-shadow: none; }
 
   /* ---------- End of game ---------- */
   .finale {
     position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(ellipse at center, rgba(31,61,43,.92), rgba(10,16,30,.97));
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--secondary) 92%, transparent), color-mix(in srgb, var(--shade) 97%, transparent));
     overflow: hidden; animation: fadeIn .6s ease;
   }
   @keyframes fadeIn { from { opacity: 0; } }
   .finale-box {
     position: relative; z-index: 2; text-align: center; color: var(--ink); max-width: min(720px, 90vw);
-    background: var(--cream); border-radius: 26px; padding: 60px 56px 40px;
-    border: 1px solid var(--gold);
-    box-shadow: inset 0 0 0 9px var(--cream), inset 0 0 0 10px rgba(197,162,83,.6),
-      0 0 0 6px var(--burgundy), 0 0 0 9px var(--gold), 0 0 120px rgba(227,199,122,.4), 0 30px 70px rgba(0,0,0,.6);
+    background: var(--surface); border-radius: 26px; padding: 60px 56px 40px;
+    border: 1px solid var(--trim);
+    box-shadow: inset 0 0 0 9px var(--surface), inset 0 0 0 10px color-mix(in srgb, var(--trim) 60%, transparent),
+      0 0 0 6px var(--primary), 0 0 0 9px var(--trim), 0 0 120px color-mix(in srgb, var(--trim-light) 40%, transparent), 0 30px 70px rgba(0,0,0,.6);
     animation: cardIn .9s cubic-bezier(.2, 1.4, .4, 1) .2s both;
   }
   .finale-box::before {
-    content: "🎀"; position: absolute; top: -58px; left: 50%; transform: translateX(-50%);
+    content: var(--ornament); position: absolute; top: -58px; left: 50%; transform: translateX(-50%);
     font-size: 5.4rem; filter: drop-shadow(0 4px 5px rgba(0,0,0,.4)); z-index: 2;
   }
   .finale-bear { font-size: 4.5rem; line-height: 1; animation: bearHop 1.4s ease-in-out 1.2s infinite; display: inline-block; }
   @keyframes bearHop { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-14px) rotate(-8deg); } 60% { transform: translateY(0) rotate(6deg); } }
   .finale-title {
     margin: 14px 0 10px; font-family: var(--serif); font-style: italic; font-weight: 700;
-    font-size: clamp(2.4rem, 6.5vw, 4.6rem); line-height: 1.05; color: var(--burgundy);
+    font-size: clamp(2.4rem, 6.5vw, 4.6rem); line-height: 1.05; color: var(--primary);
   }
   .finale-title .ch { display: inline-block; opacity: 0; transform: translateY(30px) scale(.5); animation: chIn .5s cubic-bezier(.2, 1.6, .4, 1) forwards; animation-delay: calc(.8s + var(--i) * 50ms); }
   .finale-line, .finale-sign, .finale-box .row { opacity: 0; animation: fadeUp .7s ease forwards; }
-  .finale-line { font-family: var(--serif); font-size: clamp(1.4rem, 3.4vw, 2.2rem); color: var(--fir); margin: 6px 0 18px; animation-delay: 2.1s; }
-  .finale-sign { font-size: 1.2rem; font-style: italic; line-height: 1.6; color: var(--navy); margin: 0 0 26px; animation-delay: 2.9s; }
-  .finale-sign b { font-family: var(--serif); font-style: normal; color: var(--burgundy); font-size: 1.35em; }
+  .finale-line { font-family: var(--serif); font-size: clamp(1.4rem, 3.4vw, 2.2rem); color: var(--secondary); margin: 6px 0 18px; animation-delay: 2.1s; }
+  .finale-sign { font-size: 1.2rem; font-style: italic; line-height: 1.6; color: var(--bg); margin: 0 0 26px; animation-delay: 2.9s; }
+  .finale-sign b { font-family: var(--serif); font-style: normal; color: var(--primary); font-size: 1.35em; }
   .finale-sign { text-align: center; }
-  .finale-sign::before { content: "✦  ✦  ✦"; display: block; color: var(--gold); font-style: normal; font-size: .9rem; letter-spacing: .3em; margin-bottom: 8px; white-space: pre; }
+  .finale-sign::before { content: "✦  ✦  ✦"; display: block; color: var(--trim); font-style: normal; font-size: .9rem; letter-spacing: .3em; margin-bottom: 8px; white-space: pre; }
   .finale-box .row { display: flex; gap: 12px; justify-content: center; animation-delay: 3.6s; }
-  .finale-box .row .gp-focus-btn { outline: 3px solid var(--burgundy) !important; }
+  .finale-box .row .gp-focus-btn { outline: 3px solid var(--primary) !important; }
   .fall {
     position: absolute; top: -60px; z-index: 1; pointer-events: none; color: var(--pc); font-size: var(--s);
     text-shadow: 0 0 10px rgba(255,240,200,.5); animation: fall var(--d) linear forwards;
@@ -293,17 +340,17 @@
   /* ---------- Theme reveal overlay ---------- */
   .reveal {
     position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
-    background: rgba(10, 16, 30, 0); pointer-events: none; transition: background .3s;
+    background: transparent; pointer-events: none; transition: background .3s;
   }
-  .reveal.on { background: rgba(10, 16, 30, .7); pointer-events: auto; cursor: pointer; }
+  .reveal.on { background: color-mix(in srgb, var(--shade) 70%, transparent); pointer-events: auto; cursor: pointer; }
   .reveal-card {
     position: relative; min-width: min(560px, 86vw); padding: 48px 52px 40px; border-radius: 24px;
     background: var(--c); color: var(--fg); text-align: center;
-    box-shadow: 0 0 0 5px var(--cream), 0 0 0 8px var(--gold), 0 0 90px rgba(227,199,122,.45), 0 30px 60px rgba(0,0,0,.5);
+    box-shadow: 0 0 0 5px var(--surface), 0 0 0 8px var(--trim), 0 0 90px color-mix(in srgb, var(--trim-light) 45%, transparent), 0 30px 60px rgba(0,0,0,.5);
     opacity: 0; transform: scale(.2) rotate(-12deg);
   }
   .reveal-card::before {
-    content: "🎀"; position: absolute; top: -46px; left: 50%; transform: translateX(-50%);
+    content: var(--ornament); position: absolute; top: -46px; left: 50%; transform: translateX(-50%);
     font-size: 4.2rem; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); z-index: 2;
   }
   .reveal-card::after {
@@ -347,8 +394,8 @@
 <body>
 <canvas id="snow"></canvas>
 <div class="wrap">
-  <h1><span class="bear">🧸</span>Quiz de <em>Noël</em></h1>
-  <p class="subtitle">Mémorisez les couleurs… puis trouvez votre thème ✦</p>
+  <h1 id="appTitle"></h1>
+  <p class="subtitle" id="appSubtitle"></p>
 
   <!-- ================= SETUP ================= -->
   <section id="setup" class="setup">
@@ -373,6 +420,10 @@
         <input type="number" id="revealTime" min="1" max="120" value="10">
       </div>
       <div class="field">
+        <label for="themeSelect">Thème de l'application</label>
+        <select id="themeSelect"></select>
+      </div>
+      <div class="field">
         <label for="hosts">Hôtes de la soirée</label>
         <input type="text" id="hosts" class="hosts-input" placeholder="ex : Alexia, Trân" value="Alexia, Trân">
       </div>
@@ -389,14 +440,14 @@
       <div class="messages-grid">
         <div class="msg-group">
           <h3>Écran d'attente</h3>
-          <label class="msg">Petit titre <input type="text" id="msgKicker" data-default="Ce soir"></label>
+          <label class="msg">Petit titre <input type="text" id="msgKicker" data-default=""></label>
           <label class="msg">Nom de l'évènement <small>(le dernier mot s'affiche en italique doré)</small>
-            <input type="text" id="msgEvent" data-default="Dîner de Noël"></label>
+            <input type="text" id="msgEvent" data-default=""></label>
         </div>
         <div class="msg-group">
           <h3>Écran de fin</h3>
-          <label class="msg">Titre <input type="text" id="msgEndTitle" data-default="Merci d'avoir joué !"></label>
-          <label class="msg">Message <input type="text" id="msgEndLine" data-default="Joyeux Noël les bebous !"></label>
+          <label class="msg">Titre <input type="text" id="msgEndTitle" data-default=""></label>
+          <label class="msg">Message <input type="text" id="msgEndLine" data-default=""></label>
           <label class="msg">Après les noms des hôtes <small>(vide = automatique)</small>
             <input type="text" id="msgEndSign" data-default=""></label>
         </div>
@@ -432,7 +483,7 @@
     <path d="M0 10 Q150 70 300 20 T600 20 T900 20 T1200 10" fill="none" stroke="#c5a253" stroke-width="2" opacity=".7"/>
   </svg>
   <div class="waiting-card">
-    <div class="waiting-bear">🧸</div>
+    <div class="waiting-bear mascot"></div>
     <p class="waiting-kicker" id="waitingKicker">Ce soir</p>
     <h1 class="waiting-title" id="waitingTitle">Dîner de <em>Noël</em></h1>
     <p class="waiting-hosts" id="waitingHosts"></p>
@@ -443,7 +494,7 @@
 
 <div class="finale hidden" id="finale">
   <div class="finale-box">
-    <div class="finale-bear">🧸</div>
+    <div class="finale-bear mascot"></div>
     <h2 class="finale-title" id="finaleTitle">Merci d'avoir joué !</h2>
     <p class="finale-line" id="finaleLine">Joyeux Noël les bebous !</p>
     <p class="finale-sign" id="finaleSign"></p>
@@ -482,6 +533,67 @@ const DEFAULT_PLAYERS = [
   { name: "Chloé", theme: "Histoire", color: "#2f6b47" },
   { name: "David", theme: "Musique", color: "#f28bb5" },
 ];
+/* =====================================================================
+   THEMES – everything theme-specific that CSS can't hold (texts, emojis,
+   particles). Colors and decorations live in the matching
+   [data-theme="<id>"] block of the stylesheet.
+   To add a theme: add an entry here with a new id + a CSS block with the
+   same id. It then shows up automatically in the theme picker.
+   ===================================================================== */
+const THEMES = {
+  noel: {
+    name: "Noël",
+    title: ["Quiz de ", "Noël"],          // [plain part, highlighted (italic) part]
+    subtitle: "Mémorisez les couleurs… puis trouvez votre thème ✦",
+    mascot: "🧸",
+    messages: {                            // defaults of the "Messages" fields
+      msgKicker: "Ce soir",
+      msgEvent: "Dîner de Noël",
+      msgEndTitle: "Merci d'avoir joué !",
+      msgEndLine: "Joyeux Noël les bebous !",
+    },
+    burst: ["★", "✦", "🎀", "✶", "●", "✦"],     // particles when a cell is revealed
+    fall: ["🎀", "✦", "❄", "★", "🎀", "✶", "♥\uFE0E"],  // falling items on the end screen
+    fallColors: ["#e3c77a", "#f5ecda", "#f28bb5", "#c5a253", "#b5d3f0"],
+    sparkle: ["#e3c77a", "#f5ecda"],      // extra burst colors (mixed with the cell color)
+    snow: "rgba(245,236,218,.5)",         // null = no snow
+    garland: true,                        // gold garland with bows on the waiting screen
+  },
+  simple: {
+    name: "Simple",
+    title: ["Soirée ", "Quiz"],
+    subtitle: "Mémorisez les couleurs… puis trouvez votre thème",
+    mascot: "🎲",
+    messages: {
+      msgKicker: "Ce soir",
+      msgEvent: "Soirée Quiz",
+      msgEndTitle: "Merci d'avoir joué !",
+      msgEndLine: "Bravo à toutes et à tous !",
+    },
+    burst: ["●", "■", "▲", "●"],
+    fall: ["●", "■", "▲", "●"],
+    fallColors: ["#9db4f0", "#ffffff", "#f2c94c", "#6fcf97", "#eb5757"],
+    sparkle: ["#ffffff", "#9db4f0"],
+    snow: null,
+    garland: false,
+  },
+};
+const DEFAULT_THEME = "noel";
+let THEME = THEMES[DEFAULT_THEME];
+
+function applyTheme(id) {
+  if (!THEMES[id]) id = DEFAULT_THEME;
+  THEME = THEMES[id];
+  document.documentElement.dataset.theme = id;
+  $("themeSelect").value = id;
+  const [plain, hi] = THEME.title;
+  $("appTitle").innerHTML = `<span class="bear">${THEME.mascot}</span>${escapeHtml(plain)}<em>${escapeHtml(hi)}</em>`;
+  $("appSubtitle").textContent = THEME.subtitle;
+  document.title = plain + hi;
+  document.querySelectorAll(".mascot").forEach((el) => (el.textContent = THEME.mascot));
+  Object.entries(THEME.messages).forEach(([k, v]) => ($(k).dataset.default = v));
+  document.body.classList.toggle("no-garland", !THEME.garland);
+}
 // Theme palette (bordeaux, navy, fir green, beige, candy pink, gold, pastel blue). Each shade was tuned
 // so that every pair stays clearly apart even when simulated for protanopia, deuteranopia and tritanopia,
 // and stays apart from the beige hidden cells and the white culture cells. Each color also has a
@@ -537,6 +649,7 @@ function readConfig() {
     revealTime: clampInt($("revealTime").value, 1, 120, 10),
     showTags: $("showTags").checked,
     hosts: $("hosts").value,
+    theme: document.documentElement.dataset.theme || DEFAULT_THEME,
     messages: Object.fromEntries(MSG_IDS.map((id) => [id, $(id).value])),
   };
 }
@@ -628,7 +741,7 @@ function updateSummary() {
   $("summary").innerHTML = `
     ${n} joueur${n > 1 ? "s" : ""} × ${c.qPerPlayer} question${c.qPerPlayer > 1 ? "s" : ""} + ${c.whiteCount} case${c.whiteCount > 1 ? "s" : ""} blanche${c.whiteCount > 1 ? "s" : ""}<br>
     = <b>${total}</b> cases &nbsp;<span style="color:var(--muted)">(grille ${cols} × ${rows})</span>
-    ${dupes ? `<br><span style="color:var(--burgundy)">⚠ Deux thèmes ont la même couleur (ou du blanc).</span>` : ""}`;
+    ${dupes ? `<br><span style="color:var(--primary)">⚠ Deux thèmes ont la même couleur (ou du blanc).</span>` : ""}`;
   $("startBtn").disabled = total === 0;
   applyHosts(c.hosts);
   applyMessages();
@@ -864,8 +977,8 @@ function hideReveal() {
   setTimeout(() => ov.classList.remove("on", "out"), 350);
 }
 function burst(col) {
-  const shapes = ["★", "✦", "🎀", "✶", "●", "✦"];
-  const colors = [col, col, "#e3c77a", "#f5ecda"];
+  const shapes = THEME.burst;
+  const colors = [col, col, ...THEME.sparkle];
   for (let i = 0; i < 36; i++) {
     const el = document.createElement("span");
     el.className = "particle";
@@ -992,7 +1105,7 @@ function hideWaiting() {
   }
   [8, 25, 50, 75, 92].forEach((x) => {
     const b = document.createElement("span");
-    b.className = "twinkle";
+    b.className = "twinkle garland-bow";
     b.textContent = "🎀";
     b.style.cssText = `left:calc(${x}% - 14px); top:${x === 50 ? 18 : 22}px; font-size:26px; animation:none; opacity:.9`;
     w.appendChild(b);
@@ -1001,6 +1114,7 @@ function hideWaiting() {
 $("waiting").addEventListener("click", hideWaiting);
 addEventListener("keydown", (e) => { if (waitingOpen()) { e.preventDefault(); hideWaiting(); } }, true);
 $("waitingBtn").onclick = showWaiting;
+$("themeSelect").addEventListener("change", (e) => { applyTheme(e.target.value); updateSummary(); });
 
 /* ---------- End of game ---------- */
 let finaleTimer = null;
@@ -1022,8 +1136,8 @@ function showFinale() {
     el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
   });
   setFinaleSel(1);
-  const items = ["🎀", "✦", "❄", "★", "🎀", "✶", "♥\uFE0E"];
-  const colors = ["#e3c77a", "#f5ecda", "#f28bb5", "#c5a253", "#b5d3f0"];
+  const items = THEME.fall;
+  const colors = THEME.fallColors;
   const spawn = () => {
     const el = document.createElement("span");
     el.className = "fall";
@@ -1080,6 +1194,9 @@ $("peekBtn").addEventListener("touchstart", peekOn, { passive: true });
 // Init
 (function init() {
   const cfg = loadConfig();
+  $("themeSelect").innerHTML = Object.entries(THEMES)
+    .map(([id, t]) => `<option value="${id}">${escapeHtml(t.name)}</option>`).join("");
+  applyTheme(cfg?.theme);
   const players = cfg?.players?.length ? cfg.players : DEFAULT_PLAYERS;
   // Colors saved from an older palette are swapped for free colors of the current one
   const kept = new Set();
@@ -1259,7 +1376,8 @@ if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) startGp
   }
   function draw() {
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.fillStyle = "rgba(245,236,218,.5)";
+    if (!THEME.snow) { requestAnimationFrame(draw); return; }
+    ctx.fillStyle = THEME.snow;
     for (const f of flakes) {
       f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3;
       if (f.y > cv.height) { f.y = -5; f.x = Math.random() * cv.width; }
