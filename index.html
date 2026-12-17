@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz de Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  /* Coquette × Ralph Lauren Christmas: tartan, cream paper, gold trims, bows */
+  :root {
+    --burgundy: #6b1a2a;
+    --burgundy-2: #8a2438;
+    --navy: #14213d;
+    --fir: #1f3d2b;
+    --cream: #f5ecda;
+    --cream-2: #fffaf0;
+    --beige: #e6d5b8;
+    --gold: #c5a253;
+    --gold-light: #e3c77a;
+    --text: #f5ecda;        /* on dark background */
+    --ink: #14213d;         /* on cream */
+    --muted: #5a3a22;
+    --radius: 14px;
+    --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+    --body: "Lora", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-variant-numeric: lining-nums;
+    font-family: var(--body);
+    color: var(--text);
+    overflow-x: hidden;
+    background-color: var(--navy);
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(31,61,43,.0) 0%, rgba(10,16,30,.75) 85%),
+      repeating-linear-gradient(90deg, transparent 0 34px, rgba(107,26,42,.22) 34px 40px, transparent 40px 120px),
+      repeating-linear-gradient(0deg,  transparent 0 34px, rgba(107,26,42,.22) 34px 40px, transparent 40px 120px),
+      repeating-linear-gradient(90deg, rgba(31,61,43,.35) 0 60px, transparent 60px 120px),
+      repeating-linear-gradient(0deg,  rgba(31,61,43,.35) 0 60px, transparent 60px 120px),
+      repeating-linear-gradient(90deg, transparent 0 90px, rgba(197,162,83,.14) 90px 91px, transparent 91px 120px),
+      repeating-linear-gradient(0deg,  transparent 0 90px, rgba(197,162,83,.14) 90px 91px, transparent 91px 120px);
+    background-attachment: fixed;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .wrap { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 24px; }
+  h1 {
+    margin: 0; font-family: var(--serif); font-weight: 800; font-size: 2.6rem; letter-spacing: .01em;
+    color: var(--cream); text-shadow: 0 2px 0 rgba(0,0,0,.35);
+  }
+  h1 em { font-style: italic; font-weight: 700; color: var(--gold-light); }
+  h1 .bear { font-size: .9em; margin-right: 6px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+  .subtitle {
+    margin: 4px 0 24px; font-style: italic; color: var(--beige); opacity: .9;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .subtitle::after { content: ""; flex: 0 0 120px; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); }
+  .hidden { display: none !important; }
+
+  /* ---------- Setup ---------- */
+  .setup { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; }
+  @media (max-width: 900px) { .setup { grid-template-columns: 1fr; } }
+  .card {
+    --muted: #5a3a22;
+    position: relative; background: var(--cream); color: var(--ink); border-radius: var(--radius); padding: 26px;
+    border: 1px solid var(--gold); outline: 1px solid rgba(197,162,83,.55); outline-offset: -8px;
+    box-shadow: 0 14px 30px rgba(0,0,0,.35);
+  }
+  .card h2 { margin: 0 0 18px; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.45rem; color: var(--burgundy); }
+  .card h2::before { content: "🎀 "; font-style: normal; }
+  .player-row { display: grid; grid-template-columns: 44px 1fr 1fr 36px; gap: 8px; margin-bottom: 8px; align-items: center; }
+  input[type=text], input[type=number] {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #d9c49a;
+    background: var(--cream-2); color: var(--ink); font: inherit; font-size: 1rem;
+  }
+  input[type=text]:focus, input[type=number]:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  input[type=checkbox] { accent-color: var(--burgundy); width: 18px; height: 18px; }
+  .color-btn {
+    width: 44px; height: 42px; padding: 0; border-radius: 10px; background: var(--c);
+    border: 2px solid var(--gold); box-shadow: inset 0 -3px 0 rgba(0,0,0,.2);
+    font-size: 1.2rem; font-weight: 900;
+  }
+  .color-btn:hover { background: var(--c); border-color: var(--burgundy); }
+  .palette-pop {
+    position: fixed; z-index: 60; display: grid; grid-template-columns: repeat(4, 40px); gap: 8px;
+    padding: 12px; background: var(--cream); border-radius: 14px; border: 1px solid var(--gold);
+    box-shadow: 0 12px 30px rgba(0,0,0,.45); animation: popIn .15s ease;
+  }
+  @keyframes popIn { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
+  .palette-pop button {
+    position: relative; width: 40px; height: 40px; padding: 0; border-radius: 10px; background: var(--c);
+    border: 2px solid transparent; font-size: 1.1rem; font-weight: 900; color: rgba(255,255,255,.9);
+  }
+  .palette-pop button:hover:not(:disabled) { background: var(--c); transform: scale(1.12); border-color: var(--navy); }
+  .palette-pop button.current { border-color: var(--cream); box-shadow: 0 0 0 2px var(--burgundy); }
+  .palette-pop button:disabled { opacity: .22; cursor: not-allowed; }
+  .field { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .field label { color: var(--muted); }
+  .field input[type=number] { width: 100px; text-align: center; }
+  .field .hosts-input { width: 220px; }
+  .messages-card { grid-column: 1 / -1; }
+  .messages-hint { margin: -8px 0 16px; color: var(--muted); font-style: italic; font-size: .95rem; }
+  .messages-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 900px) { .messages-grid { grid-template-columns: 1fr; } }
+  .msg-group h3 { margin: 0 0 10px; font-family: var(--serif); font-size: 1.1rem; color: var(--fir); }
+  .msg { display: block; margin-bottom: 12px; color: var(--muted); }
+  .msg small { font-style: italic; opacity: .8; }
+  .msg input { margin-top: 5px; }
+  .check { display: flex; gap: 10px; align-items: center; color: var(--muted); margin-bottom: 14px; cursor: pointer; }
+  .summary { background: #efe2c8; border: 1px dashed var(--gold); border-radius: 10px; padding: 14px; margin: 18px 0; line-height: 1.6; }
+  .summary b { color: var(--burgundy); font-family: var(--serif); font-size: 1.5rem; }
+
+  button {
+    font: inherit; cursor: pointer; border-radius: 999px; padding: 10px 18px;
+    background: var(--cream); color: var(--ink); border: 1px solid var(--gold);
+    transition: transform .1s, background .2s, box-shadow .2s;
+  }
+  button:hover { background: var(--cream-2); box-shadow: 0 0 0 3px rgba(197,162,83,.25); }
+  button:active { transform: scale(.97); }
+  button.primary {
+    background: linear-gradient(180deg, var(--burgundy-2), var(--burgundy)); color: var(--cream);
+    font-family: var(--serif); font-weight: 600; letter-spacing: .02em; border-color: var(--gold-light);
+  }
+  button.primary:hover { background: linear-gradient(180deg, #9c2b41, var(--burgundy-2)); }
+  button.icon { padding: 0; width: 36px; height: 36px; font-size: 1.1rem; color: var(--muted); background: transparent; border-color: transparent; }
+  button.icon:hover { color: var(--burgundy); background: rgba(107,26,42,.08); box-shadow: none; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .big { width: 100%; padding: 14px; font-size: 1.2rem; }
+
+  /* ---------- Game ---------- */
+  .topbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .topbar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .status { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--cream); }
+  .status .count { color: var(--gold-light); font-style: italic; font-variant-numeric: lining-nums tabular-nums; }
+  .progress { height: 4px; background: rgba(245,236,218,.15); border-radius: 2px; overflow: hidden; margin-bottom: 18px; }
+  .progress > div { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); width: 0; }
+
+  body.playing .wrap { max-width: none; }
+  .grid { display: grid; gap: 10px; justify-content: center; --cell: 120px; }
+  .zoom { display: flex; gap: 2px; background: var(--cream); border: 1px solid var(--gold); border-radius: 999px; }
+  .zoom button { background: transparent; border-color: transparent; padding: 10px 12px; min-width: 40px; }
+  .zoom button:hover { background: var(--cream-2); box-shadow: none; }
+  .zoom #zoomFit { font-variant-numeric: lining-nums tabular-nums; min-width: 64px; }
+
+  /* Hidden cell: plain beige card with a burgundy line-art bow on top, its tails waving across the cell */
+  .cell {
+    position: relative; aspect-ratio: 1; border-radius: calc(var(--cell) * .1);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: calc(var(--cell) * .36); font-weight: 800;
+    cursor: pointer; user-select: none; color: var(--burgundy);
+    background-color: var(--beige);
+    border: 2px solid rgba(197,162,83,.75);
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.35);
+    transition: background-color .5s, transform .15s, opacity .3s;
+    perspective: 600px;
+  }
+  .cell .num { position: relative; z-index: 1; line-height: 1; }
+  .cell:not(.shown) .num { color: var(--burgundy); font-size: calc(var(--cell) * .34); margin-top: calc(var(--cell) * .14); }
+  .cell:not(.shown)::before {
+    content: ""; position: absolute; left: 50%; top: 6%; transform: translateX(-50%); pointer-events: none;
+    width: calc(var(--cell) * .86); height: calc(var(--cell) * .26);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 36'%3E%3Cg fill='none' stroke='%236b1a2a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M57 12 C51 3 40 2 40 8.5 C40 15 51 15.5 57 13.5'/%3E%3Cpath d='M63 12 C69 3 80 2 80 8.5 C80 15 69 15.5 63 13.5'/%3E%3Cpath d='M58 15 C54 22 47 24 40 21 C33 18 27 19 22 24 C17 29 10 30 4 26'/%3E%3Cpath d='M62 15 C66 22 73 24 80 21 C87 18 93 19 98 24 C103 29 110 30 116 26'/%3E%3C/g%3E%3Ccircle cx='60' cy='12.8' r='3.2' fill='%236b1a2a'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .cell:hover { transform: translateY(-2px); }
+  .cell.shown { background-color: var(--c); background-image: none; color: var(--fg); border-color: rgba(245,236,218,.6); }
+  .cell.flip { animation: flip .45s ease; }
+  @keyframes flip { 0% { transform: rotateY(0); } 50% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
+  .cell.done { opacity: .28; }
+  .cell.done::after {
+    content: "✓"; position: absolute; top: 6px; right: 10px; font-size: .5em; color: var(--fg);
+  }
+  .cell .sym {
+    position: absolute; top: 5%; left: 8%; line-height: 1; font-family: system-ui, sans-serif;
+    font-size: calc(var(--cell) * .24); font-weight: 900; color: var(--fg);
+  }
+  .cell .tag {
+    position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-family: var(--body); font-style: italic;
+    font-size: max(9px, calc(var(--cell) * .11)); font-weight: 600; opacity: .9; padding: 0 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .grid.memorize .cell { cursor: default; }
+  .grid.memorize .cell:hover { transform: none; }
+
+  /* ---------- Gamepad ---------- */
+  body.gp-active .cell.gp-focus {
+    outline: 4px solid var(--gold-light); outline-offset: 3px; transform: scale(1.06); z-index: 2;
+    box-shadow: 0 0 0 8px rgba(227,199,122,.25), 0 8px 20px rgba(0,0,0,.45);
+  }
+  body.gp-active .cell.gp-focus.done { opacity: .6; }
+  body.gp-active button.gp-focus-btn { outline: 3px solid var(--gold-light); outline-offset: 3px; position: relative; z-index: 2; }
+  body.gp-zone-bar .cell.gp-focus { outline: none !important; transform: none !important; box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.35) !important; }
+
+  /* ---------- Confirm modal & toast ---------- */
+  .modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(10,16,30,.7); }
+  .modal-box {
+    background: var(--cream); color: var(--ink); border-radius: 18px; padding: 30px 34px; max-width: 440px; text-align: center;
+    border: 1px solid var(--gold); outline: 1px solid rgba(197,162,83,.55); outline-offset: -8px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5); animation: popIn .15s ease;
+  }
+  .modal-box p { margin: 0 0 22px; font-family: var(--serif); font-size: 1.25rem; line-height: 1.5; }
+  .modal-box .row { display: flex; gap: 12px; justify-content: center; }
+  .modal-box button { min-width: 120px; }
+  .modal-box button.gp-focus-btn { outline: 3px solid var(--burgundy) !important; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; z-index: 70; transform: translate(-50%, 20px);
+    background: var(--cream); color: var(--ink); border: 1px solid var(--gold); border-radius: 12px;
+    padding: 12px 18px; box-shadow: 0 10px 30px rgba(0,0,0,.4); opacity: 0; transition: opacity .3s, transform .3s;
+    pointer-events: none; text-align: center; line-height: 1.5;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .toast small { color: var(--muted); }
+
+  /* ---------- Waiting screen ---------- */
+  .waiting {
+    position: fixed; inset: 0; z-index: 85; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; overflow: hidden; text-align: center; padding: 24px;
+    background: radial-gradient(ellipse at center, #1a2f24, #0a101e);
+    transition: opacity .6s ease;
+  }
+  .waiting.leaving { opacity: 0; pointer-events: none; }
+  .waiting-card {
+    /* No card: text sits directly on the dark background, soft tones for a dimmed room */
+    position: relative; z-index: 2; color: var(--beige); max-width: min(900px, 92vw);
+    animation: fadeUp 1.4s ease .1s both;
+  }
+  .waiting-bear { font-size: 4.2rem; line-height: 1; display: inline-block; animation: sway 3.2s ease-in-out infinite; transform-origin: 50% 90%; opacity: .9; }
+  @keyframes sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  .waiting-kicker { margin: 18px 0 6px; font-size: .95rem; letter-spacing: .4em; text-transform: uppercase; color: rgba(230,213,184,.6); }
+  .waiting-title {
+    margin: 0; font-family: var(--serif); font-weight: 800; line-height: 1.05; text-shadow: 0 2px 12px rgba(0,0,0,.4);
+    font-size: clamp(3rem, 8vw, 6rem); color: var(--cream);
+  }
+  .waiting-title em { font-style: italic; font-weight: 700; color: var(--gold-light); }
+  .waiting-hosts {
+    margin: 14px 0 0; font-family: var(--serif); font-style: italic; font-size: clamp(1.6rem, 3.8vw, 2.6rem); color: var(--beige);
+  }
+  .waiting-hosts .amp { color: var(--gold); font-style: normal; margin: 0 .15em; }
+  .waiting-orn { display: block; margin: 26px auto 20px; color: var(--gold); letter-spacing: .5em; font-size: .95rem; opacity: .8; }
+  .waiting-hint { margin: 0; font-style: italic; color: rgba(230,213,184,.55); animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { opacity: .35; } 50% { opacity: .8; } }
+  .waiting-garland { position: absolute; top: 0; left: 0; right: 0; height: 70px; z-index: 1; pointer-events: none; }
+  .twinkle {
+    position: absolute; z-index: 1; pointer-events: none; color: var(--gold-light);
+    animation: twinkle var(--d) ease-in-out var(--delay) infinite;
+  }
+  @keyframes twinkle { 0%,100% { opacity: .1; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.1); } }
+  .waitingLink { display: block; margin: 12px auto 0; background: transparent; border-color: transparent; color: var(--muted); font-style: italic; }
+  .waitingLink:hover { background: rgba(107,26,42,.06); box-shadow: none; }
+
+  /* ---------- End of game ---------- */
+  .finale {
+    position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(31,61,43,.92), rgba(10,16,30,.97));
+    overflow: hidden; animation: fadeIn .6s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } }
+  .finale-box {
+    position: relative; z-index: 2; text-align: center; color: var(--ink); max-width: min(720px, 90vw);
+    background: var(--cream); border-radius: 26px; padding: 60px 56px 40px;
+    border: 1px solid var(--gold);
+    box-shadow: inset 0 0 0 9px var(--cream), inset 0 0 0 10px rgba(197,162,83,.6),
+      0 0 0 6px var(--burgundy), 0 0 0 9px var(--gold), 0 0 120px rgba(227,199,122,.4), 0 30px 70px rgba(0,0,0,.6);
+    animation: cardIn .9s cubic-bezier(.2, 1.4, .4, 1) .2s both;
+  }
+  .finale-box::before {
+    content: "🎀"; position: absolute; top: -58px; left: 50%; transform: translateX(-50%);
+    font-size: 5.4rem; filter: drop-shadow(0 4px 5px rgba(0,0,0,.4)); z-index: 2;
+  }
+  .finale-bear { font-size: 4.5rem; line-height: 1; animation: bearHop 1.4s ease-in-out 1.2s infinite; display: inline-block; }
+  @keyframes bearHop { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-14px) rotate(-8deg); } 60% { transform: translateY(0) rotate(6deg); } }
+  .finale-title {
+    margin: 14px 0 10px; font-family: var(--serif); font-style: italic; font-weight: 700;
+    font-size: clamp(2.4rem, 6.5vw, 4.6rem); line-height: 1.05; color: var(--burgundy);
+  }
+  .finale-title .ch { display: inline-block; opacity: 0; transform: translateY(30px) scale(.5); animation: chIn .5s cubic-bezier(.2, 1.6, .4, 1) forwards; animation-delay: calc(.8s + var(--i) * 50ms); }
+  .finale-line, .finale-sign, .finale-box .row { opacity: 0; animation: fadeUp .7s ease forwards; }
+  .finale-line { font-family: var(--serif); font-size: clamp(1.4rem, 3.4vw, 2.2rem); color: var(--fir); margin: 6px 0 18px; animation-delay: 2.1s; }
+  .finale-sign { font-size: 1.2rem; font-style: italic; line-height: 1.6; color: var(--navy); margin: 0 0 26px; animation-delay: 2.9s; }
+  .finale-sign b { font-family: var(--serif); font-style: normal; color: var(--burgundy); font-size: 1.35em; }
+  .finale-sign { text-align: center; }
+  .finale-sign::before { content: "✦  ✦  ✦"; display: block; color: var(--gold); font-style: normal; font-size: .9rem; letter-spacing: .3em; margin-bottom: 8px; white-space: pre; }
+  .finale-box .row { display: flex; gap: 12px; justify-content: center; animation-delay: 3.6s; }
+  .finale-box .row .gp-focus-btn { outline: 3px solid var(--burgundy) !important; }
+  .fall {
+    position: absolute; top: -60px; z-index: 1; pointer-events: none; color: var(--pc); font-size: var(--s);
+    text-shadow: 0 0 10px rgba(255,240,200,.5); animation: fall var(--d) linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translate(var(--dx), calc(100vh + 120px)) rotate(var(--r)); }
+  }
+
+  /* ---------- Theme reveal overlay ---------- */
+  .reveal {
+    position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+    background: rgba(10, 16, 30, 0); pointer-events: none; transition: background .3s;
+  }
+  .reveal.on { background: rgba(10, 16, 30, .7); pointer-events: auto; cursor: pointer; }
+  .reveal-card {
+    position: relative; min-width: min(560px, 86vw); padding: 48px 52px 40px; border-radius: 24px;
+    background: var(--c); color: var(--fg); text-align: center;
+    box-shadow: 0 0 0 5px var(--cream), 0 0 0 8px var(--gold), 0 0 90px rgba(227,199,122,.45), 0 30px 60px rgba(0,0,0,.5);
+    opacity: 0; transform: scale(.2) rotate(-12deg);
+  }
+  .reveal-card::before {
+    content: "🎀"; position: absolute; top: -46px; left: 50%; transform: translateX(-50%);
+    font-size: 4.2rem; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); z-index: 2;
+  }
+  .reveal-card::after {
+    content: ""; position: absolute; inset: 12px; border-radius: 16px; pointer-events: none;
+    border: 1px solid currentColor; opacity: .3; z-index: 0;
+  }
+  .reveal.on .reveal-card { animation: cardIn .6s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+  .reveal.out .reveal-card { animation: cardOut .35s ease-in forwards; }
+  @keyframes cardIn {
+    0% { opacity: 0; transform: scale(.2) rotate(-12deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0); }
+  }
+  @keyframes cardOut { to { opacity: 0; transform: scale(.6) translateY(40px); } }
+  .reveal-num { font-size: .95rem; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; opacity: .75; }
+  .reveal-theme {
+    font-family: var(--serif); font-style: italic; font-weight: 700;
+    font-size: clamp(2.6rem, 7.5vw, 5.4rem); line-height: 1.05; margin: 10px 0 10px;
+    text-shadow: 0 3px 0 rgba(0,0,0,.15);
+  }
+  .word { display: inline-block; white-space: nowrap; }
+  .reveal-theme .ch { display: inline-block; opacity: 0; transform: translateY(30px) scale(.5); }
+  .reveal.on .reveal-theme .ch { animation: chIn .45s cubic-bezier(.2, 1.6, .4, 1) forwards; animation-delay: calc(.25s + var(--i) * 45ms); }
+  @keyframes chIn { to { opacity: 1; transform: none; } }
+  .reveal-player { font-size: 1.25rem; font-style: italic; opacity: 0; }
+  .reveal.on .reveal-player { animation: fadeUp .5s ease forwards; animation-delay: .7s; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: .85; transform: none; } }
+  .reveal-icon { font-family: system-ui, sans-serif; font-size: 3.6rem; line-height: 1; display: block; margin-bottom: 8px; font-weight: 900; }
+  .reveal.on .reveal-icon { animation: wobble 1s ease .3s; }
+  @keyframes wobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-15deg) scale(1.2); } 50% { transform: rotate(12deg); } 75% { transform: rotate(-6deg); } }
+  .particle {
+    position: fixed; left: 50%; top: 50%; z-index: 95; pointer-events: none;
+    font-size: var(--s); color: var(--pc); text-shadow: 0 0 8px rgba(255,240,200,.6);
+    animation: burst var(--d) cubic-bezier(.1, .7, .3, 1) forwards;
+  }
+  @keyframes burst {
+    0% { transform: translate(-50%, -50%) scale(.3) rotate(0); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1) rotate(var(--r)); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <h1><span class="bear">🧸</span>Quiz de <em>Noël</em></h1>
+  <p class="subtitle">Mémorisez les couleurs… puis trouvez votre thème ✦</p>
+
+  <!-- ================= SETUP ================= -->
+  <section id="setup" class="setup">
+    <div class="card">
+      <h2>Joueurs &amp; thèmes</h2>
+      <div id="players"></div>
+      <button id="addPlayer">+ Ajouter un joueur</button>
+    </div>
+
+    <div class="card">
+      <h2>Paramètres</h2>
+      <div class="field">
+        <label for="qPerPlayer">Questions thème par joueur</label>
+        <input type="number" id="qPerPlayer" min="1" max="20" value="3">
+      </div>
+      <div class="field">
+        <label for="whiteCount">Cases blanches (culture G)</label>
+        <input type="number" id="whiteCount" min="0" max="50" value="4">
+      </div>
+      <div class="field">
+        <label for="revealTime">Temps de mémorisation (s)</label>
+        <input type="number" id="revealTime" min="1" max="120" value="10">
+      </div>
+      <div class="field">
+        <label for="hosts">Hôtes de la soirée</label>
+        <input type="text" id="hosts" class="hosts-input" placeholder="ex : Alexia, Trân" value="Alexia, Trân">
+      </div>
+      <label class="check"><input type="checkbox" id="showTags" checked> Afficher le nom du thème sur les cases dévoilées</label>
+
+      <div class="summary" id="summary"></div>
+      <button class="primary big" id="startBtn">Lancer la partie</button>
+      <button class="waitingLink" id="waitingBtn">Afficher l'écran d'attente</button>
+    </div>
+
+    <div class="card messages-card">
+      <h2>Messages</h2>
+      <p class="messages-hint">Laissez un champ vide pour revenir au message par défaut.</p>
+      <div class="messages-grid">
+        <div class="msg-group">
+          <h3>Écran d'attente</h3>
+          <label class="msg">Petit titre <input type="text" id="msgKicker" data-default="Ce soir"></label>
+          <label class="msg">Nom de l'évènement <small>(le dernier mot s'affiche en italique doré)</small>
+            <input type="text" id="msgEvent" data-default="Dîner de Noël"></label>
+        </div>
+        <div class="msg-group">
+          <h3>Écran de fin</h3>
+          <label class="msg">Titre <input type="text" id="msgEndTitle" data-default="Merci d'avoir joué !"></label>
+          <label class="msg">Message <input type="text" id="msgEndLine" data-default="Joyeux Noël les bebous !"></label>
+          <label class="msg">Après les noms des hôtes <small>(vide = automatique)</small>
+            <input type="text" id="msgEndSign" data-default=""></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="game" class="hidden">
+    <div class="topbar">
+      <div class="status" id="status"></div>
+      <div class="actions">
+        <button id="newRoundBtn" class="primary">Nouvelle manche</button>
+        <button id="peekBtn" title="Tout afficher tant que le bouton est maintenu">Tout voir</button>
+        <button id="hideAllBtn">Tout recacher</button>
+        <div class="zoom" title="Zoom de la grille (touches + / − / 0, ou Ctrl + molette)">
+          <button id="zoomOut">−</button>
+          <button id="zoomFit" title="Ajuster à l'écran">100%</button>
+          <button id="zoomIn">+</button>
+        </div>
+        <button id="backBtn">Accueil</button>
+        <button id="endBtn">⭐ Fin de partie</button>
+      </div>
+    </div>
+    <div class="progress"><div id="progressBar"></div></div>
+
+    <div class="grid" id="grid" title="Clic : dévoiler · Re-clic : marquer jouée · Clic droit : recacher"></div>
+  </section>
+</div>
+
+<div class="waiting" id="waiting">
+  <svg class="waiting-garland" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 10 Q150 70 300 20 T600 20 T900 20 T1200 10" fill="none" stroke="#c5a253" stroke-width="2" opacity=".7"/>
+  </svg>
+  <div class="waiting-card">
+    <div class="waiting-bear">🧸</div>
+    <p class="waiting-kicker" id="waitingKicker">Ce soir</p>
+    <h1 class="waiting-title" id="waitingTitle">Dîner de <em>Noël</em></h1>
+    <p class="waiting-hosts" id="waitingHosts"></p>
+    <span class="waiting-orn">✦ ✦ ✦</span>
+    <p class="waiting-hint" id="waitingHint">Cliquez ou appuyez sur une touche pour commencer</p>
+  </div>
+</div>
+
+<div class="finale hidden" id="finale">
+  <div class="finale-box">
+    <div class="finale-bear">🧸</div>
+    <h2 class="finale-title" id="finaleTitle">Merci d'avoir joué !</h2>
+    <p class="finale-line" id="finaleLine">Joyeux Noël les bebous !</p>
+    <p class="finale-sign" id="finaleSign"></p>
+    <div class="row">
+      <button id="finaleClose">Revenir à la grille</button>
+      <button id="finaleNew" class="primary">Nouvelle partie</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="modal">
+  <div class="modal-box">
+    <p id="modalText"></p>
+    <div class="row">
+      <button id="modalNo">Annuler</button>
+      <button id="modalYes" class="primary">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<div class="reveal" id="reveal">
+  <div class="reveal-card" id="revealCard">
+    <span class="reveal-icon" id="revealIcon"></span>
+    <div class="reveal-num" id="revealNum"></div>
+    <div class="reveal-theme" id="revealTheme"></div>
+    <div class="reveal-player" id="revealPlayer"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "noel-quiz-config-v1";
+const WHITE = "#ffffff";
+const DEFAULT_PLAYERS = [
+  { name: "Alice", theme: "Cinéma", color: "#5c1424" },
+  { name: "Bob", theme: "Sport", color: "#b5d3f0" },
+  { name: "Chloé", theme: "Histoire", color: "#2f6b47" },
+  { name: "David", theme: "Musique", color: "#f28bb5" },
+];
+// Theme palette (bordeaux, navy, fir green, beige, candy pink, gold, pastel blue). Each shade was tuned
+// so that every pair stays clearly apart even when simulated for protanopia, deuteranopia and tritanopia,
+// and stays apart from the beige hidden cells and the white culture cells. Each color also has a
+// unique SYMBOL so nobody ever relies on color alone. Ordered so light and dark colors alternate.
+const PALETTE_NAMED = [
+  { c: "#b8860b", name: "Doré",        sym: "★" },        // ★
+  { c: "#22386b", name: "Navy",        sym: "●" },        // ●
+  { c: "#f28bb5", name: "Rose bonbon", sym: "♥︎" },  // ♥
+  { c: "#5c1424", name: "Bordeaux",    sym: "◆" },        // ◆
+  { c: "#b5d3f0", name: "Bleu pastel", sym: "▲" },        // ▲
+  { c: "#2f6b47", name: "Vert sapin",  sym: "✚" },        // ✚
+  { c: "#bfa077", name: "Beige",       sym: "■" },        // ■
+  { c: "#e01e37", name: "Rouge vif",   sym: "✦" },        // ✦
+];
+const WHITE_SYM = "?";
+const PALETTE = PALETTE_NAMED.map((p) => p.c);
+const colorName = (c) => PALETTE_NAMED.find((p) => p.c === c.toLowerCase())?.name;
+const colorSym = (c) => c.toLowerCase() === WHITE ? WHITE_SYM : (PALETTE_NAMED.find((p) => p.c === c.toLowerCase())?.sym || "");
+
+const $ = (id) => document.getElementById(id);
+let state = {
+  players: [],
+  cells: [],      // { n, owner (index | -1 for white), revealed, done }
+  phase: "idle",  // idle | memorize | play
+  round: 0,
+  timer: null,
+};
+
+/* ---------- Config persistence ---------- */
+// localStorage can be unavailable (private mode, sandboxed previews): never let it break the app
+function storeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function storeSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+function loadConfig() {
+  try {
+    const c = JSON.parse(storeGet(STORAGE_KEY));
+    if (c && Array.isArray(c.players)) return c;
+  } catch {}
+  return null;
+}
+function saveConfig() {
+  storeSet(STORAGE_KEY, JSON.stringify(readConfig()));
+}
+function readConfig() {
+  const players = [...document.querySelectorAll(".player-row")].map((row) => ({
+    color: row.dataset.color,
+    name: row.querySelector(".p-name").value.trim(),
+    theme: row.querySelector(".p-theme").value.trim(),
+  }));
+  return {
+    players,
+    qPerPlayer: clampInt($("qPerPlayer").value, 1, 20, 3),
+    whiteCount: clampInt($("whiteCount").value, 0, 50, 4),
+    revealTime: clampInt($("revealTime").value, 1, 120, 10),
+    showTags: $("showTags").checked,
+    hosts: $("hosts").value,
+    messages: Object.fromEntries(MSG_IDS.map((id) => [id, $(id).value])),
+  };
+}
+function clampInt(v, min, max, def) {
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
+}
+
+/* ---------- Setup UI ---------- */
+function addPlayerRow(p) {
+  const idx = document.querySelectorAll(".player-row").length;
+  if (!p) {
+    const used = usedColors();
+    p = { name: "", theme: "", color: PALETTE.find((c) => !used.includes(c)) || PALETTE[idx % PALETTE.length] };
+  }
+  const row = document.createElement("div");
+  row.className = "player-row";
+  row.innerHTML = `
+    <button class="color-btn" title="Couleur du thème"></button>
+    <input type="text" class="p-name" placeholder="Joueur ${idx + 1}">
+    <input type="text" class="p-theme" placeholder="Thème">
+    <button class="icon remove" title="Retirer">✕</button>`;
+  setRowColor(row, p.color);
+  row.querySelector(".color-btn").onclick = (e) => { e.stopPropagation(); openPalette(row); };
+  row.querySelector(".p-name").value = p.name;
+  row.querySelector(".p-theme").value = p.theme;
+  row.querySelector(".remove").onclick = () => { closePalette(); row.remove(); updateSummary(); };
+  row.querySelectorAll("input").forEach((i) => i.addEventListener("input", updateSummary));
+  $("players").appendChild(row);
+}
+
+/* ---------- Preset color picker ---------- */
+function setRowColor(row, color) {
+  row.dataset.color = color;
+  const btn = row.querySelector(".color-btn");
+  btn.title = `Couleur : ${colorName(color) || color}`;
+  btn.textContent = colorSym(color);
+  btn.style.color = textColorFor(color);
+  row.querySelector(".color-btn").style.setProperty("--c", color);
+}
+function usedColors(exceptRow) {
+  return [...document.querySelectorAll(".player-row")].filter((r) => r !== exceptRow).map((r) => r.dataset.color?.toLowerCase());
+}
+let palettePop = null;
+function closePalette() { palettePop?.remove(); palettePop = null; }
+function openPalette(row) {
+  const wasOpenForRow = !!palettePop && palettePop.dataset.for === row.dataset.uid;
+  closePalette();
+  if (wasOpenForRow) return;  // second click on the same swatch closes it
+  row.dataset.uid ||= Math.random().toString(36).slice(2);
+  const taken = {};
+  document.querySelectorAll(".player-row").forEach((r) => {
+    if (r !== row) taken[r.dataset.color.toLowerCase()] = r.querySelector(".p-name").value.trim() || r.querySelector(".p-name").placeholder;
+  });
+  const pop = document.createElement("div");
+  pop.className = "palette-pop";
+  pop.dataset.for = row.dataset.uid;
+  PALETTE.forEach((c) => {
+    const b = document.createElement("button");
+    b.style.setProperty("--c", c);
+    const owner = taken[c.toLowerCase()];
+    b.style.color = textColorFor(c);
+    b.title = colorName(c);
+    b.textContent = colorSym(c);
+    if (owner) { b.disabled = true; b.title = `${colorName(c)} — déjà prise par ${owner}`; }
+    if (c.toLowerCase() === row.dataset.color.toLowerCase()) b.classList.add("current");
+    b.onclick = (e) => { e.stopPropagation(); setRowColor(row, c); closePalette(); updateSummary(); };
+    pop.appendChild(b);
+  });
+  document.body.appendChild(pop);
+  const r = row.querySelector(".color-btn").getBoundingClientRect();
+  const top = r.bottom + 8 + pop.offsetHeight > innerHeight ? r.top - 8 - pop.offsetHeight : r.bottom + 8;
+  pop.style.left = Math.min(r.left, innerWidth - pop.offsetWidth - 8) + "px";
+  pop.style.top = Math.max(8, top) + "px";
+  palettePop = pop;
+}
+document.addEventListener("click", (e) => { if (palettePop && !palettePop.contains(e.target)) closePalette(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") closePalette(); });
+addEventListener("resize", closePalette);
+addEventListener("scroll", closePalette, true);
+
+function updateSummary() {
+  const c = readConfig();
+  const n = c.players.length;
+  const total = n * c.qPerPlayer + c.whiteCount;
+  const { cols, rows } = gridDims(total);
+  const colors = c.players.map((p) => p.color.toLowerCase());
+  const dupes = colors.some((col, i) => colors.indexOf(col) !== i || col === WHITE);
+  $("summary").innerHTML = `
+    ${n} joueur${n > 1 ? "s" : ""} × ${c.qPerPlayer} question${c.qPerPlayer > 1 ? "s" : ""} + ${c.whiteCount} case${c.whiteCount > 1 ? "s" : ""} blanche${c.whiteCount > 1 ? "s" : ""}<br>
+    = <b>${total}</b> cases &nbsp;<span style="color:var(--muted)">(grille ${cols} × ${rows})</span>
+    ${dupes ? `<br><span style="color:var(--burgundy)">⚠ Deux thèmes ont la même couleur (ou du blanc).</span>` : ""}`;
+  $("startBtn").disabled = total === 0;
+  applyHosts(c.hosts);
+  applyMessages();
+  saveConfig();
+}
+
+/* Editable messages: an empty field falls back to its default (data-default) */
+const MSG_IDS = ["msgKicker", "msgEvent", "msgEndTitle", "msgEndLine", "msgEndSign"];
+function msg(id) { const el = $(id); return el.value.trim() || el.dataset.default; }
+function applyMessages() {
+  MSG_IDS.forEach((id) => { if ($(id).dataset.default) $(id).placeholder = $(id).dataset.default; });
+  $("waitingKicker").textContent = msg("msgKicker");
+  $("waitingKicker").classList.toggle("hidden", !msg("msgKicker"));
+  const words = msg("msgEvent").split(/\s+/);
+  const last = words.pop();
+  $("waitingTitle").innerHTML = (words.length ? escapeHtml(words.join(" ")) + " " : "") + `<em>${escapeHtml(last)}</em>`;
+  $("finaleTitle").textContent = msg("msgEndTitle");
+  $("finaleLine").textContent = msg("msgEndLine");
+  $("finaleLine").classList.toggle("hidden", !msg("msgEndLine"));
+}
+
+/* Host names ("Alexia, Trân" / "Alexia et Trân" / "Alexia & Trân") shown on the waiting and end screens */
+function parseHosts(text) {
+  return (text || "").split(/\s*(?:,|&|\bet\b|\+)\s*/i).map((h) => h.trim()).filter(Boolean);
+}
+function joinNames(names, sep) {
+  return names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + sep + names[names.length - 1];
+}
+function applyHosts(text) {
+  const hosts = parseHosts(text);
+  const e = hosts.map(escapeHtml);
+  $("waitingHosts").classList.toggle("hidden", !hosts.length);
+  $("waitingHosts").innerHTML = "chez " + joinNames(e, ' <span class="amp">&amp;</span> ');
+  $("finaleSign").classList.toggle("hidden", !hosts.length);
+  $("finaleSign").innerHTML = "De la part de " + joinNames(e.map((h) => `<b>${h}</b>`), " et ") +
+    `<br>${escapeHtml(msg("msgEndSign")) || (hosts.length > 1 ? "les meilleurs hôtes du monde" : "le meilleur hôte du monde")}`;
+}
+
+function gridDims(total) {
+  if (total <= 0) return { cols: 0, rows: 0 };
+  // Slightly wider than tall – fits a TV/projector better
+  const cols = Math.ceil(Math.sqrt(total * 1.5));
+  return { cols, rows: Math.ceil(total / cols) };
+}
+
+/* ---------- Game ---------- */
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildCells(cfg) {
+  const owners = [];
+  cfg.players.forEach((_, i) => { for (let k = 0; k < cfg.qPerPlayer; k++) owners.push(i); });
+  for (let k = 0; k < cfg.whiteCount; k++) owners.push(-1);
+  shuffle(owners);
+  return owners.map((owner, i) => ({ n: i + 1, owner, revealed: false, done: false }));
+}
+
+function reshuffleRemaining() {
+  // Shuffle owners among cells that haven't been played yet; played cells keep theirs.
+  const free = state.cells.filter((c) => !c.done);
+  const owners = shuffle(free.map((c) => c.owner));
+  free.forEach((c, i) => (c.owner = owners[i]));
+}
+
+function startGame() {
+  const cfg = readConfig();
+  state.cfg = cfg;
+  state.players = cfg.players.map((p, i) => ({
+    ...p,
+    name: p.name || `Joueur ${i + 1}`,
+    theme: p.theme || "Thème",
+  }));
+  state.cells = buildCells(cfg);
+  state.round = 0;
+  $("setup").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  document.body.classList.add("playing");
+  renderGrid();
+  startRound();
+}
+
+function colorOf(cell) {
+  return cell.owner === -1 ? WHITE : state.players[cell.owner].color;
+}
+function textColorFor(hex) {
+  const h = hex.replace("#", "");
+  const r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? "#1a1a1a" : "#ffffff";
+}
+
+/* ---------- Zoom / fit ---------- */
+const ZOOM_KEY = "noel-quiz-zoom";
+let zoom = parseFloat(storeGet(ZOOM_KEY)) || 1;  // 1 = fits the screen exactly
+function layoutGrid() {
+  const grid = $("grid");
+  if ($("game").classList.contains("hidden") || !state.cells.length) return;
+  const { cols, rows } = gridDims(state.cells.length);
+  const W = grid.parentElement.clientWidth;
+  const top = grid.getBoundingClientRect().top + scrollY;
+  const H = innerHeight - top - 24;
+  const gap = 10;
+  const fit = Math.max(30, Math.min((W - gap * (cols - 1)) / cols, (H - gap * (rows - 1)) / rows));
+  const cell = Math.floor(fit * zoom);
+  grid.style.setProperty("--cell", cell + "px");
+  grid.style.gap = Math.round(Math.max(4, Math.min(14, cell * .08))) + "px";
+  $("zoomFit").textContent = Math.round(zoom * 100) + "%";
+}
+function setZoom(z) {
+  zoom = Math.min(3, Math.max(.3, Math.round(z * 100) / 100));
+  storeSet(ZOOM_KEY, zoom);
+  layoutGrid();
+}
+$("zoomIn").onclick = () => setZoom(zoom * 1.15);
+$("zoomOut").onclick = () => setZoom(zoom / 1.15);
+$("zoomFit").onclick = () => setZoom(1);
+addEventListener("resize", layoutGrid);
+addEventListener("wheel", (e) => {
+  if (!e.ctrlKey || $("game").classList.contains("hidden")) return;
+  e.preventDefault();  // zoom the grid instead of the browser
+  setZoom(zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08));
+}, { passive: false });
+addEventListener("keydown", (e) => {
+  if ($("game").classList.contains("hidden") || e.target.tagName === "INPUT") return;
+  if (e.key === "+" || e.key === "=") setZoom(zoom * 1.15);
+  else if (e.key === "-" || e.key === "_") setZoom(zoom / 1.15);
+  else if (e.key === "0") setZoom(1);
+  else return;
+  if (e.ctrlKey) e.preventDefault();
+});
+
+function renderGrid() {
+  const grid = $("grid");
+  const { cols } = gridDims(state.cells.length);
+  grid.style.gridTemplateColumns = `repeat(${cols}, var(--cell))`;
+  grid.innerHTML = "";
+  state.cells.forEach((cell, idx) => {
+    const el = document.createElement("div");
+    el.className = "cell";
+    el.dataset.idx = idx;
+    el.addEventListener("click", () => onCellClick(idx));
+    el.addEventListener("contextmenu", (e) => { e.preventDefault(); onCellHide(idx); });
+    grid.appendChild(el);
+  });
+  paintAll();
+  layoutGrid();
+}
+
+function paintCell(idx, forceShow = false) {
+  const cell = state.cells[idx];
+  const el = $("grid").children[idx];
+  const show = forceShow || cell.revealed || state.phase === "memorize";
+  const col = colorOf(cell);
+  el.style.setProperty("--c", col);
+  el.style.setProperty("--fg", textColorFor(col));
+  el.classList.toggle("shown", show);
+  el.classList.toggle("done", cell.done);
+  const label = cell.owner === -1 ? "Culture G" : state.players[cell.owner].theme;
+  el.innerHTML = `${show ? `<span class="sym">${colorSym(col)}</span>` : ""}<span class="num">${cell.n}</span>${show && state.cfg.showTags ? `<span class="tag">${escapeHtml(label)}</span>` : ""}`;
+}
+function paintAll(forceShow = false) {
+  state.cells.forEach((_, i) => paintCell(i, forceShow));
+  $("grid").classList.toggle("memorize", state.phase === "memorize");
+  applyGpFocus();
+  updateStatus();
+}
+
+function onCellClick(idx) {
+  if (state.phase !== "play") return;
+  const cell = state.cells[idx];
+  if (!cell.revealed) {
+    cell.revealed = true;
+    const el = $("grid").children[idx];
+    el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip");
+    setTimeout(() => paintCell(idx), 220);  // swap color at mid-flip
+    setTimeout(() => showReveal(cell), 380);
+  } else {
+    cell.done = !cell.done;
+    paintCell(idx);
+  }
+  updateStatus();
+}
+function onCellHide(idx) {
+  if (state.phase !== "play") return;
+  const cell = state.cells[idx];
+  cell.revealed = false;
+  cell.done = false;
+  paintCell(idx);
+  updateStatus();
+}
+
+/* ---------- Theme reveal animation ---------- */
+// One span per letter (for the bounce-in), grouped per word so a line never breaks inside a word.
+// French punctuation (" !", " ?", " :") stays glued to its word.
+function splitLetters(text) {
+  let i = 0;
+  return text.replace(/ ([!?:;])/g, " $1").split(" ").map((word) =>
+    `<span class="word">${[...word].map((ch) => `<span class="ch" style="--i:${i++}">${ch === " " ? "&nbsp;" : escapeHtml(ch)}</span>`).join("")}</span>`
+  ).join(" ");
+}
+let revealTimer = null;
+function showReveal(cell) {
+  const ov = $("reveal");
+  const isWhite = cell.owner === -1;
+  const col = colorOf(cell);
+  const p = isWhite ? null : state.players[cell.owner];
+  const theme = isWhite ? "Culture G" : p.theme;
+  const card = $("revealCard");
+  card.style.setProperty("--c", col);
+  card.style.setProperty("--fg", textColorFor(col));
+  $("revealIcon").textContent = colorSym(col);
+  $("revealNum").textContent = `Case n°${cell.n}`;
+  $("revealTheme").innerHTML = splitLetters(theme);
+  $("revealPlayer").textContent = isWhite ? "Thème général" : `Thème de ${p.name}`;
+
+  ov.classList.remove("on", "out");
+  void ov.offsetWidth;  // restart animations
+  ov.classList.add("on");
+  burst(col);
+
+  clearTimeout(revealTimer);
+  revealTimer = setTimeout(hideReveal, 2600);
+}
+function hideReveal() {
+  const ov = $("reveal");
+  if (!ov.classList.contains("on")) return;
+  clearTimeout(revealTimer);
+  ov.classList.add("out");
+  setTimeout(() => ov.classList.remove("on", "out"), 350);
+}
+function burst(col) {
+  const shapes = ["★", "✦", "🎀", "✶", "●", "✦"];
+  const colors = [col, col, "#e3c77a", "#f5ecda"];
+  for (let i = 0; i < 36; i++) {
+    const el = document.createElement("span");
+    el.className = "particle";
+    el.textContent = shapes[i % shapes.length];
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 180 + Math.random() * 320;
+    el.style.setProperty("--x", `${Math.cos(angle) * dist}px`);
+    el.style.setProperty("--y", `${Math.sin(angle) * dist}px`);
+    el.style.setProperty("--r", `${(Math.random() - .5) * 720}deg`);
+    el.style.setProperty("--s", `${14 + Math.random() * 22}px`);
+    el.style.setProperty("--d", `${900 + Math.random() * 700}ms`);
+    el.style.setProperty("--pc", colors[i % colors.length]);
+    document.body.appendChild(el);
+    el.addEventListener("animationend", () => el.remove());
+  }
+}
+$("reveal").addEventListener("click", hideReveal);
+addEventListener("keydown", (e) => { if (e.key === "Escape" || e.key === " ") hideReveal(); });
+
+function startRound() {
+  clearInterval(state.timer);
+  state.round++;
+  if (state.round > 1) reshuffleRemaining();  // new random layout every round
+  // Unplayed cells go back to hidden at the start of a round
+  state.cells.forEach((c) => { if (!c.done) c.revealed = false; });
+  state.phase = "memorize";
+  state.endsAt = Date.now() + state.cfg.revealTime * 1000;
+  paintAll();
+  tick();
+  state.timer = setInterval(tick, 100);
+}
+
+function tick() {
+  const leftMs = Math.max(0, state.endsAt - Date.now());
+  const pct = (leftMs / (state.cfg.revealTime * 1000)) * 100;
+  $("progressBar").style.width = pct + "%";
+  updateStatus(Math.ceil(leftMs / 1000));
+  if (leftMs <= 0) {
+    clearInterval(state.timer);
+    state.phase = "play";
+    paintAll();
+  }
+}
+
+function updateStatus(secondsLeft) {
+  const s = $("status");
+  if (state.phase === "memorize") {
+    s.innerHTML = `Manche ${state.round} — Mémorisez ! <span class="count">${secondsLeft ?? ""}s</span>`;
+  } else {
+    const done = state.cells.filter((c) => c.done).length;
+    s.innerHTML = `Manche ${state.round} — À vous de jouer <span class="count">(${done}/${state.cells.length} jouées)</span>`;
+  }
+}
+
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+/* ---------- Wiring ---------- */
+$("addPlayer").onclick = () => { addPlayerRow(); updateSummary(); };
+["qPerPlayer", "whiteCount", "revealTime", "showTags", "hosts", ...MSG_IDS].forEach((id) =>
+  $(id).addEventListener("input", updateSummary));
+$("startBtn").onclick = startGame;
+$("newRoundBtn").onclick = startRound;
+$("hideAllBtn").onclick = () => {
+  if (state.phase !== "play") return;
+  state.cells.forEach((c) => { if (!c.done) c.revealed = false; });
+  paintAll();
+};
+/* Custom confirm (the native one can't be driven with a gamepad) */
+let modalResolve = null;
+let modalSel = 0;  // 0 = Annuler, 1 = Confirmer
+function askConfirm(text) {
+  $("modalText").textContent = text;
+  $("modal").classList.remove("hidden");
+  setModalSel(0);  // safe default
+  return new Promise((res) => (modalResolve = res));
+}
+function setModalSel(i) {
+  modalSel = i;
+  $("modalNo").classList.toggle("gp-focus-btn", i === 0);
+  $("modalYes").classList.toggle("gp-focus-btn", i === 1);
+}
+function closeModal(ok) {
+  if (!modalResolve) return;
+  $("modal").classList.add("hidden");
+  const r = modalResolve; modalResolve = null; r(ok);
+}
+const modalOpen = () => !!modalResolve;
+$("modalNo").onclick = () => closeModal(false);
+$("modalYes").onclick = () => closeModal(true);
+$("modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(false); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(false); });
+
+/* ---------- Waiting screen ---------- */
+const waitingOpen = () => !$("waiting").classList.contains("hidden");
+function showWaiting() {
+  const w = $("waiting");
+  closePalette();
+  w.classList.remove("hidden", "leaving");
+  const c = w.querySelector(".waiting-card");
+  c.style.animation = "none"; void c.offsetWidth; c.style.animation = "";
+}
+function hideWaiting() {
+  const w = $("waiting");
+  if (!waitingOpen() || w.classList.contains("leaving")) return;
+  w.classList.add("leaving");
+  setTimeout(() => w.classList.add("hidden"), 600);
+}
+(function decorateWaiting() {
+  const w = $("waiting");
+  // Gold twinkles scattered around the card, plus little bows hanging from the garland
+  for (let i = 0; i < 26; i++) {
+    const t = document.createElement("span");
+    t.className = "twinkle";
+    t.textContent = Math.random() < .3 ? "✶" : "✦";
+    t.style.left = Math.random() * 100 + "%";
+    t.style.top = 10 + Math.random() * 85 + "%";
+    t.style.fontSize = 10 + Math.random() * 18 + "px";
+    t.style.setProperty("--d", 2 + Math.random() * 3 + "s");
+    t.style.setProperty("--delay", -Math.random() * 4 + "s");
+    w.appendChild(t);
+  }
+  [8, 25, 50, 75, 92].forEach((x) => {
+    const b = document.createElement("span");
+    b.className = "twinkle";
+    b.textContent = "🎀";
+    b.style.cssText = `left:calc(${x}% - 14px); top:${x === 50 ? 18 : 22}px; font-size:26px; animation:none; opacity:.9`;
+    w.appendChild(b);
+  });
+})();
+$("waiting").addEventListener("click", hideWaiting);
+addEventListener("keydown", (e) => { if (waitingOpen()) { e.preventDefault(); hideWaiting(); } }, true);
+$("waitingBtn").onclick = showWaiting;
+
+/* ---------- End of game ---------- */
+let finaleTimer = null;
+let finaleSel = 1;  // 0 = back to grid, 1 = new game
+const finaleOpen = () => !$("finale").classList.contains("hidden");
+function setFinaleSel(i) {
+  finaleSel = i;
+  $("finaleClose").classList.toggle("gp-focus-btn", i === 0);
+  $("finaleNew").classList.toggle("gp-focus-btn", i === 1);
+}
+function showFinale() {
+  hideReveal();
+  const fin = $("finale");
+  // Rebuild so every animation replays
+  const title = msg("msgEndTitle");
+  $("finaleTitle").innerHTML = splitLetters(title);
+  fin.classList.add("hidden"); void fin.offsetWidth; fin.classList.remove("hidden");
+  [...fin.querySelectorAll(".finale-box, .finale-line, .finale-sign, .row")].forEach((el) => {
+    el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
+  });
+  setFinaleSel(1);
+  const items = ["🎀", "✦", "❄", "★", "🎀", "✶", "♥\uFE0E"];
+  const colors = ["#e3c77a", "#f5ecda", "#f28bb5", "#c5a253", "#b5d3f0"];
+  const spawn = () => {
+    const el = document.createElement("span");
+    el.className = "fall";
+    el.textContent = items[Math.floor(Math.random() * items.length)];
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.setProperty("--s", 14 + Math.random() * 26 + "px");
+    el.style.setProperty("--d", 4 + Math.random() * 5 + "s");
+    el.style.setProperty("--dx", (Math.random() - .5) * 200 + "px");
+    el.style.setProperty("--r", (Math.random() - .5) * 720 + "deg");
+    el.style.setProperty("--pc", colors[Math.floor(Math.random() * colors.length)]);
+    fin.appendChild(el);
+    el.addEventListener("animationend", () => el.remove());
+  };
+  for (let i = 0; i < 40; i++) setTimeout(spawn, i * 40);   // initial flurry
+  clearInterval(finaleTimer);
+  finaleTimer = setInterval(spawn, 140);
+  setTimeout(() => burst("#e3c77a"), 900);
+  setTimeout(() => burst("#f28bb5"), 1500);
+  setTimeout(() => burst("#b5d3f0"), 2100);
+}
+function closeFinale() {
+  clearInterval(finaleTimer);
+  $("finale").classList.add("hidden");
+  $("finale").querySelectorAll(".fall").forEach((el) => el.remove());
+}
+function goToSetup() {
+  clearInterval(state.timer);
+  state.phase = "idle";
+  $("game").classList.add("hidden");
+  document.body.classList.remove("playing");
+  $("setup").classList.remove("hidden");
+}
+$("endBtn").onclick = async () => {
+  if (await askConfirm("Terminer la partie ?")) showFinale();
+};
+$("finaleClose").onclick = closeFinale;
+$("finaleNew").onclick = () => { closeFinale(); goToSetup(); };
+addEventListener("keydown", (e) => { if (e.key === "Escape" && finaleOpen()) closeFinale(); });
+
+$("backBtn").onclick = async () => {
+  if (!(await askConfirm("Revenir à l'accueil ? La partie en cours sera perdue."))) return;
+  clearInterval(state.timer);
+  state.phase = "idle";
+  $("game").classList.add("hidden");
+  document.body.classList.remove("playing");
+  $("setup").classList.remove("hidden");
+};
+const peekOn = () => { if (state.phase === "play") paintAll(true); };
+const peekOff = () => { if (state.phase === "play") paintAll(); };
+$("peekBtn").addEventListener("mousedown", peekOn);
+$("peekBtn").addEventListener("touchstart", peekOn, { passive: true });
+["mouseup", "mouseleave", "touchend"].forEach((ev) => $("peekBtn").addEventListener(ev, peekOff));
+
+// Init
+(function init() {
+  const cfg = loadConfig();
+  const players = cfg?.players?.length ? cfg.players : DEFAULT_PLAYERS;
+  // Colors saved from an older palette are swapped for free colors of the current one
+  const kept = new Set();
+  const ALIASES = { "#0f1a33": "#22386b" };  // shades tweaked since: keep the same color family
+  players.forEach((pl) => {
+    const c = ALIASES[pl.color?.toLowerCase()] || pl.color?.toLowerCase();
+    if (PALETTE.includes(c) && !kept.has(c)) { pl.color = c; kept.add(c); } else pl.color = null;
+  });
+  players.forEach((pl) => {
+    if (!pl.color) { pl.color = PALETTE.find((c) => !kept.has(c)) || PALETTE[0]; kept.add(pl.color); }
+    addPlayerRow(pl);
+  });
+  if (cfg) {
+    $("qPerPlayer").value = cfg.qPerPlayer;
+    $("whiteCount").value = cfg.whiteCount;
+    $("revealTime").value = cfg.revealTime;
+    $("showTags").checked = cfg.showTags !== false;
+    if (typeof cfg.hosts === "string") $("hosts").value = cfg.hosts;
+    MSG_IDS.forEach((id) => { if (typeof cfg.messages?.[id] === "string") $(id).value = cfg.messages[id]; });
+  }
+  updateSummary();
+})();
+
+/* ---------- Xbox / standard gamepad ---------- */
+// Standard mapping: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 8 View, 9 Menu, 12-15 D-pad (up, down, left, right)
+const GP = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, VIEW: 8, MENU: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+let gpFocus = 0;
+let gpPrev = [];
+let gpRepeat = { dir: null, next: 0 };
+let gpLoopOn = false;
+
+let gpZone = "grid";   // "grid" | "bar" (toolbar buttons)
+let gpBar = 0;
+const barButtons = () => [...document.querySelectorAll("#game .actions button")];
+function applyGpFocus() {
+  const cells = $("grid").children;
+  if (cells.length) {
+    gpFocus = Math.min(gpFocus, cells.length - 1);
+    [...cells].forEach((el, i) => el.classList.toggle("gp-focus", i === gpFocus));
+  }
+  const btns = barButtons();
+  gpBar = Math.min(gpBar, btns.length - 1);
+  btns.forEach((b, i) => b.classList.toggle("gp-focus-btn", gpZone === "bar" && i === gpBar));
+  document.body.classList.toggle("gp-zone-bar", gpZone === "bar");
+}
+function moveBarFocus(dir) {
+  const n = barButtons().length;
+  if (dir === "left") gpBar = (gpBar - 1 + n) % n;
+  if (dir === "right") gpBar = (gpBar + 1) % n;
+  if (dir === "down") gpZone = "grid";
+  applyGpFocus();
+  if (gpZone === "bar") barButtons()[gpBar].scrollIntoView({ block: "nearest" });
+}
+function moveGpFocus(dir) {
+  const n = state.cells.length;
+  if (!n) return;
+  const { cols } = gridDims(n);
+  let i = gpFocus;
+  if (dir === "left") i = i % cols === 0 ? Math.min(n - 1, i + cols - 1) : i - 1;           // wrap within row
+  if (dir === "right") i = (i % cols === cols - 1 || i === n - 1) ? i - (i % cols) : i + 1;
+  if (dir === "up") {
+    if (i - cols < 0) { gpZone = "bar"; applyGpFocus(); barButtons()[gpBar].scrollIntoView({ block: "nearest" }); return; }
+    i -= cols;
+  }
+  if (dir === "down") i = i + cols < n ? i + cols : i;
+  gpFocus = i;
+  applyGpFocus();
+  $("grid").children[i]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function rumble(gp, ms = 180, strong = .6, weak = .4) {
+  try { gp.vibrationActuator?.playEffect("dual-rumble", { duration: ms, strongMagnitude: strong, weakMagnitude: weak }); } catch {}
+}
+let toastTimer = null;
+function toast(html, ms = 4000) {
+  let t = document.querySelector(".toast");
+  if (!t) { t = document.createElement("div"); t.className = "toast"; document.body.appendChild(t); }
+  t.innerHTML = html;
+  t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("on"), ms);
+}
+
+function gpLoop() {
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+  if (!pads.length) { gpLoopOn = false; return; }
+  const gp = pads[0];
+  const pressed = gp.buttons.map((b) => b.pressed);
+  const down = (b) => pressed[b] && !gpPrev[b];   // just pressed this frame
+  const up = (b) => !pressed[b] && gpPrev[b];     // just released
+  const inGame = !$("game").classList.contains("hidden");
+  const overlayOn = $("reveal").classList.contains("on");
+
+  if (pressed.some(Boolean) || Math.abs(gp.axes[0]) > .5 || Math.abs(gp.axes[1]) > .5) {
+    document.body.classList.add("gp-active");
+  }
+
+  // Directions: D-pad or left stick, with key-repeat when held
+  let dir = null;
+  if (pressed[GP.LEFT] || gp.axes[0] < -.5) dir = "left";
+  else if (pressed[GP.RIGHT] || gp.axes[0] > .5) dir = "right";
+  else if (pressed[GP.UP] || gp.axes[1] < -.5) dir = "up";
+  else if (pressed[GP.DOWN] || gp.axes[1] > .5) dir = "down";
+  const now = performance.now();
+  let step = null;
+  if (dir && dir !== gpRepeat.dir) { step = dir; gpRepeat = { dir, next: now + 320 }; }
+  else if (dir && now >= gpRepeat.next) { step = dir; gpRepeat.next = now + 110; }
+  else if (!dir) gpRepeat.dir = null;
+
+  if (waitingOpen()) {
+    if (pressed.some(Boolean)) hideWaiting();
+    gpPrev = pressed.map(() => true);   // the wake-up press must not also act on the next screen
+    requestAnimationFrame(gpLoop);
+    return;
+  } else if (finaleOpen()) {
+    if (step === "left" || step === "right") setFinaleSel(1 - finaleSel);
+    if (down(GP.A)) (finaleSel === 1 ? $("finaleNew") : $("finaleClose")).click();
+    if (down(GP.B)) closeFinale();
+  } else if (modalOpen()) {
+    if (step === "left" || step === "right") setModalSel(1 - modalSel);
+    if (down(GP.A)) closeModal(modalSel === 1);
+    if (down(GP.B)) closeModal(false);
+  } else if (!inGame) {
+    if (down(GP.MENU) || down(GP.A)) { if (!$("startBtn").disabled) startGame(); }
+  } else if (overlayOn) {
+    if (down(GP.A) || down(GP.B)) hideReveal();
+  } else {
+    if (step) gpZone === "bar" ? moveBarFocus(step) : moveGpFocus(step);
+
+    if (gpZone === "bar") {
+      const btn = barButtons()[gpBar];
+      if (btn.id === "peekBtn") {           // hold-to-peek, like with the mouse
+        if (down(GP.A)) peekOn();
+        if (up(GP.A)) peekOff();
+      } else if (down(GP.A)) btn.click();
+      if (down(GP.B)) { gpZone = "grid"; applyGpFocus(); }
+    } else {
+      if (down(GP.A) && state.phase === "play") {
+        const wasHidden = !state.cells[gpFocus].revealed;
+        onCellClick(gpFocus);
+        rumble(gp, wasHidden ? 220 : 80, wasHidden ? .7 : .2, wasHidden ? .5 : .2);
+      }
+      if (down(GP.B)) onCellHide(gpFocus);
+    }
+    // Shortcuts, from anywhere in the game screen
+    if (down(GP.X)) peekOn();
+    if (up(GP.X)) peekOff();
+    if (down(GP.Y) || down(GP.MENU)) startRound();
+    if (down(GP.LB)) setZoom(zoom / 1.15);
+    if (down(GP.RB)) setZoom(zoom * 1.15);
+    if (down(GP.VIEW)) setZoom(1);
+  }
+  gpPrev = pressed;
+  requestAnimationFrame(gpLoop);
+}
+function startGpLoop() { if (!gpLoopOn) { gpLoopOn = true; gpPrev = []; requestAnimationFrame(gpLoop); } }
+addEventListener("gamepadconnected", (e) => {
+  toast(`🎮 <b>Manette connectée</b><br><small>Croix/stick : se déplacer (tout en haut : les boutons) · A : valider / dévoiler · B : recacher / retour<br>
+    X (maintenu) : tout voir · Y / Menu : nouvelle manche · LB / RB : zoom · View : ajuster</small>`, 6000);
+  rumble(e.gamepad, 150, .4, .4);
+  startGpLoop();
+});
+addEventListener("gamepaddisconnected", () => toast("🎮 Manette déconnectée", 2500));
+addEventListener("mousemove", () => document.body.classList.remove("gp-active"));
+// A controller already plugged in before the page loaded only shows up after a button press
+if (navigator.getGamepads && [...navigator.getGamepads()].some(Boolean)) startGpLoop();
+
+/* ---------- Snow ---------- */
+(function snow() {
+  const cv = $("snow"), ctx = cv.getContext("2d");
+  let flakes = [];
+  function resize() {
+    cv.width = innerWidth; cv.height = innerHeight;
+    flakes = Array.from({ length: Math.round(innerWidth / 18) }, () => ({
+      x: Math.random() * cv.width, y: Math.random() * cv.height,
+      r: Math.random() * 2.2 + .6, s: Math.random() * .6 + .3, d: Math.random() * Math.PI * 2,
+    }));
+  }
+  function draw() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = "rgba(245,236,218,.5)";
+    for (const f of flakes) {
+      f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3;
+      if (f.y > cv.height) { f.y = -5; f.x = Math.random() * cv.width; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  addEventListener("resize", resize);
+  resize(); draw();
+})();
+</script>
+</body>
+</html>
