@@ -107,8 +107,8 @@
     --radius: 10px;
     --serif: "Cinzel", "Cormorant Garamond", Georgia, serif;
     --body: "Cormorant Garamond", Georgia, serif;
-    --ornament: "🥀";
-    --cell-deco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 36'%3E%3Cpath d='M60 10 C56 6 50 4 44 6 C46 9 44 12 40 12 C42 15 40 18 36 18 C44 22 54 20 60 16 C66 20 76 22 84 18 C80 18 78 15 80 12 C76 12 74 9 76 6 C70 4 64 6 60 10 Z' fill='%23c9c3d1'/%3E%3Cpath d='M57.6 9.6 L56.8 5.6 L59.4 8.4 Z M62.4 9.6 L63.2 5.6 L60.6 8.4 Z' fill='%23c9c3d1'/%3E%3Cg fill='none' stroke='%23c9c3d1' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M34 20 C28 25 22 17 16 22 C11 26 7 23 4 20'/%3E%3Cpath d='M86 20 C92 25 98 17 104 22 C109 26 113 23 116 20'/%3E%3Ccircle cx='19' cy='15' r='.9' fill='%23c9c3d1' stroke='none'/%3E%3Ccircle cx='101' cy='15' r='.9' fill='%23c9c3d1' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+    --ornament: "❦";
+    --cell-deco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 36'%3E%3Cg fill='%23c9c3d1' transform='translate%2839 1%29 scale%28.42%29'%3E%3Cpath d='M50 30 C46 22 40 18 30 18 C22 18 14 12 2 6 C6 14 6 22 10 28 C14 26 18 27 20 30 C24 27 28 28 30 32 C34 29 40 30 42 34 C45 32 48 33 50 36 C52 33 55 32 58 34 C60 30 66 29 70 32 C72 28 76 27 80 30 C82 27 86 26 90 28 C94 22 94 14 98 6 C86 12 78 18 70 18 C60 18 54 22 50 30 Z'/%3E%3Cellipse cx='50' cy='25' rx='5' ry='9'/%3E%3Cpath d='M46.5 19 L45 9 L49.5 15.5 Z M53.5 19 L55 9 L50.5 15.5 Z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23c9c3d1' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M38 13 C31 20 24 10 17 15 C11 19 7 16 4 13'/%3E%3Cpath d='M82 13 C89 20 96 10 103 15 C109 19 113 16 116 13'/%3E%3C/g%3E%3Cg fill='%23c9c3d1'%3E%3Ccircle cx='21' cy='8.5' r='.9'/%3E%3Ccircle cx='99' cy='8.5' r='.9'/%3E%3C/g%3E%3C/svg%3E");
     --cell-num-offset: .14;
     --page-bg:
       radial-gradient(ellipse at 50% 0%, color-mix(in srgb, #3a1a40 80%, transparent) 0%, transparent 65%),
@@ -118,6 +118,13 @@
     --waiting-bg: radial-gradient(ellipse at center, #26122b, #060409);
   }
   [data-theme="gothique"] body { font-size: 17px; }
+  /* Monochrome glyph ornaments: silver, no emoji drop shadow */
+  [data-theme="gothique"] .reveal-card::before,
+  [data-theme="gothique"] .finale-box::before {
+    color: var(--trim-light); filter: none; font-family: var(--body);
+    text-shadow: 0 0 6px var(--shade), 0 0 14px var(--shade);
+  }
+  [data-theme="gothique"] .mascot, [data-theme="gothique"] .bear { color: var(--trim-light); }
 
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -137,6 +144,7 @@
   }
   h1 em { font-style: italic; font-weight: 700; color: var(--trim-light); }
   h1 .bear { font-size: .9em; margin-right: 6px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+  .mascot-svg { width: 1.5em; height: .52em; fill: currentColor; vertical-align: middle; overflow: visible; }
   .subtitle {
     margin: 4px 0 24px; font-style: italic; color: var(--text-soft); opacity: .9;
     display: flex; align-items: center; gap: 10px;
@@ -634,7 +642,8 @@ const THEMES = {
     name: "Noël",
     title: ["Quiz de ", "Noël"],          // [plain part, highlighted (italic) part]
     subtitle: "Mémorisez les couleurs… puis trouvez votre thème ✦",
-    mascot: "🧸",
+    mascot: "🧸",                         // emoji or inline SVG (HTML)
+    endIcon: "⭐",                         // on the "Fin de partie" button
     messages: {                            // defaults of the "Messages" fields
       msgKicker: "Ce soir",
       msgEvent: "Dîner de Noël",
@@ -663,6 +672,7 @@ const THEMES = {
     title: ["Soirée ", "Quiz"],
     subtitle: "Mémorisez les couleurs… puis trouvez votre thème",
     mascot: "🎲",
+    endIcon: "⭐",
     messages: {
       msgKicker: "Ce soir",
       msgEvent: "Soirée Quiz",
@@ -690,15 +700,17 @@ const THEMES = {
     name: "Gothique",
     title: ["Quiz ", "Gothique"],
     subtitle: "Mémorisez les couleurs… si vous l'osez ☾",
-    mascot: "🦇",
+    // No emoji in this theme: mascot is a drawn silver bat, decorations are monochrome glyphs
+    mascot: '<svg class="mascot-svg" viewBox="0 4 100 34" aria-hidden="true"><path d="M50 30 C46 22 40 18 30 18 C22 18 14 12 2 6 C6 14 6 22 10 28 C14 26 18 27 20 30 C24 27 28 28 30 32 C34 29 40 30 42 34 C45 32 48 33 50 36 C52 33 55 32 58 34 C60 30 66 29 70 32 C72 28 76 27 80 30 C82 27 86 26 90 28 C94 22 94 14 98 6 C86 12 78 18 70 18 C60 18 54 22 50 30 Z"/><ellipse cx="50" cy="25" rx="5" ry="9"/><path d="M46.5 19 L45 9 L49.5 15.5 Z M53.5 19 L55 9 L50.5 15.5 Z"/></svg>',
+    endIcon: "\u2726",
     messages: {
       msgKicker: "Ce soir",
       msgEvent: "Soirée d'anniversaire",
       msgEndTitle: "Merci d'avoir joué !",
       msgEndLine: "Joyeux anniversaire !",
     },
-    burst: ["✦", "☾", "✶", "🥀", "✦"],
-    fall: ["🥀", "🦇", "✦", "☾", "✶", "🖤"],
+    burst: ["✦", "☾\uFE0E", "✶", "❦", "✧"],
+    fall: ["❦", "✦", "☾\uFE0E", "✶", "✧", "☽\uFE0E"],
     fallColors: ["#a68cc0", "#c9a227", "#b56576", "#e9e1cf", "#c9c3d1"],
     sparkle: ["#c9c3d1", "#a68cc0"],
     snow: "rgba(185,173,196,.28)",        // faint drifting dust
@@ -735,7 +747,8 @@ function applyTheme(id) {
   $("appTitle").innerHTML = `<span class="bear">${THEME.mascot}</span>${escapeHtml(plain)}<em>${escapeHtml(hi)}</em>`;
   $("appSubtitle").textContent = THEME.subtitle;
   document.title = plain + hi;
-  document.querySelectorAll(".mascot").forEach((el) => (el.textContent = THEME.mascot));
+  document.querySelectorAll(".mascot").forEach((el) => (el.innerHTML = THEME.mascot));
+  $("endBtn").textContent = `${THEME.endIcon} Fin de partie`;
   Object.entries(THEME.messages).forEach(([k, v]) => ($(k).dataset.default = v));
   document.body.classList.toggle("no-garland", !THEME.garland);
 }
