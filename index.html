@@ -140,11 +140,47 @@
   .field label { color: var(--muted); }
   .field input[type=number] { width: 100px; text-align: center; }
   .field .hosts-input { width: 220px; }
-  select {
-    width: 220px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--input-border);
-    background: var(--surface-2); color: var(--ink); font: inherit; font-size: 1rem; cursor: pointer;
+  /* ---------- Theme picker ---------- */
+  .theme-btn {
+    display: inline-flex; align-items: center; gap: 10px; width: 220px; justify-content: space-between;
+    border-radius: 10px; border-color: var(--input-border); background: var(--surface-2);
   }
-  select:focus { outline: 2px solid var(--trim); outline-offset: 1px; }
+  .theme-btn .dots { display: inline-flex; gap: 3px; }
+  .theme-btn .dots i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); }
+  .theme-btn .change { color: var(--muted); font-size: .85rem; font-style: italic; }
+  .theme-modal-box { max-width: min(900px, 94vw) !important; width: 100%; }
+  .theme-modal-box h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 1.6rem; color: var(--primary); }
+  .theme-modal-box .lead { margin: 0 0 20px; color: var(--muted); font-style: italic; font-size: 1rem; }
+  .theme-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 20px; }
+  .theme-option {
+    display: block; padding: 0; text-align: left; border-radius: 16px; overflow: hidden; background: transparent;
+    border: 2px solid var(--input-border); transition: transform .15s, border-color .2s, box-shadow .2s;
+  }
+  .theme-option:hover { transform: translateY(-3px); background: transparent; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+  .theme-option.current { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent); }
+  .theme-option .label {
+    display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;
+    background: var(--surface); color: var(--ink); font-weight: 600;
+  }
+  .theme-option .label small { color: var(--primary); font-weight: 600; }
+  /* The preview carries its own data-theme, so it is drawn with that theme's variables */
+  .tp {
+    --cell: 46px;
+    background-color: var(--bg); background-image: var(--page-bg); color: var(--text);
+    padding: 16px 16px 14px; font-family: var(--body);
+  }
+  .tp-title { font-family: var(--serif); font-weight: 800; font-size: 1.35rem; color: var(--text); margin-bottom: 2px; }
+  .tp-title em { font-style: italic; font-weight: 700; color: var(--trim-light); }
+  .tp-sub { font-size: .72rem; font-style: italic; color: var(--cell-bg); opacity: .85; margin-bottom: 12px; }
+  .tp-cells { display: flex; gap: 6px; margin-bottom: 12px; }
+  .tp-cells .cell { width: var(--cell); flex: none; cursor: inherit; box-shadow: inset 0 -2px 0 rgba(0,0,0,.25), 0 3px 6px rgba(0,0,0,.3); }
+  .tp-cells .cell:hover { transform: none; }
+  .tp-row { display: flex; gap: 6px; align-items: center; }
+  .tp-btn {
+    font-size: .72rem; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--trim);
+    background: linear-gradient(180deg, var(--primary-2), var(--primary)); color: var(--surface); font-family: var(--serif); font-weight: 600;
+  }
+  .tp-btn.ghost { background: var(--surface); color: var(--ink); }
   body.no-garland .waiting-garland, body.no-garland .garland-bow { display: none; }
   .messages-card { grid-column: 1 / -1; }
   .messages-hint { margin: -8px 0 16px; color: var(--muted); font-style: italic; font-size: .95rem; }
@@ -420,8 +456,8 @@
         <input type="number" id="revealTime" min="1" max="120" value="10">
       </div>
       <div class="field">
-        <label for="themeSelect">Thème de l'application</label>
-        <select id="themeSelect"></select>
+        <label for="themeBtn">Thème de l'application</label>
+        <button id="themeBtn" class="theme-btn" type="button"></button>
       </div>
       <div class="field">
         <label for="hosts">Hôtes de la soirée</label>
@@ -502,6 +538,15 @@
       <button id="finaleClose">Revenir à la grille</button>
       <button id="finaleNew" class="primary">Nouvelle partie</button>
     </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="themeModal">
+  <div class="modal-box theme-modal-box">
+    <h3>Choisir un thème</h3>
+    <p class="lead">Les couleurs des joueurs suivent le thème ; chacun garde son symbole.</p>
+    <div class="theme-options" id="themeOptions"></div>
+    <div class="row"><button id="themeClose">Fermer</button></div>
   </div>
 </div>
 
@@ -613,7 +658,7 @@ function applyTheme(id) {
   });
   closePalette();
   document.documentElement.dataset.theme = id;
-  $("themeSelect").value = id;
+  renderThemeBtn();
   const [plain, hi] = THEME.title;
   $("appTitle").innerHTML = `<span class="bear">${THEME.mascot}</span>${escapeHtml(plain)}<em>${escapeHtml(hi)}</em>`;
   $("appSubtitle").textContent = THEME.subtitle;
@@ -1139,7 +1184,38 @@ function hideWaiting() {
 $("waiting").addEventListener("click", hideWaiting);
 addEventListener("keydown", (e) => { if (waitingOpen()) { e.preventDefault(); hideWaiting(); } }, true);
 $("waitingBtn").onclick = showWaiting;
-$("themeSelect").addEventListener("change", (e) => { applyTheme(e.target.value); updateSummary(); });
+/* Visual theme picker: one live mini-preview per theme */
+function renderThemeBtn() {
+  $("themeBtn").innerHTML = `<span class="dots">${THEME.palette.slice(0, 4).map((p) => `<i style="background:${p.c}"></i>`).join("")}</span>
+    <span>${escapeHtml(THEME.name)}</span><span class="change">Changer</span>`;
+}
+function themePreview(id, t) {
+  const hidden = (n) => `<div class="cell"><span class="num">${n}</span></div>`;
+  const shown = (n, c, i) => `<div class="cell shown" style="--c:${c};--fg:${textColorFor(c)}"><span class="sym">${SYMBOLS[i]}</span><span class="num">${n}</span></div>`;
+  return `<div class="tp" data-theme="${id}">
+    <div class="tp-title">${t.mascot} ${escapeHtml(t.title[0])}<em>${escapeHtml(t.title[1])}</em></div>
+    <div class="tp-sub">${escapeHtml(t.subtitle)}</div>
+    <div class="tp-cells">${hidden(1)}${shown(2, t.palette[0].c, 0)}${hidden(3)}${shown(4, t.palette[3].c, 3)}${shown(5, t.palette[4].c, 4)}</div>
+    <div class="tp-row"><span class="tp-btn">Nouvelle manche</span><span class="tp-btn ghost">Tout voir</span></div>
+  </div>`;
+}
+function openThemeModal() {
+  const cur = document.documentElement.dataset.theme;
+  $("themeOptions").innerHTML = Object.entries(THEMES).map(([id, t]) => `
+    <button type="button" class="theme-option${id === cur ? " current" : ""}" data-id="${id}">
+      ${themePreview(id, t)}
+      <span class="label">${escapeHtml(t.name)}${id === cur ? "<small>✓ Actuel</small>" : ""}</span>
+    </button>`).join("");
+  $("themeOptions").querySelectorAll(".theme-option").forEach((b) => (b.onclick = () => {
+    applyTheme(b.dataset.id); updateSummary(); closeThemeModal();
+  }));
+  $("themeModal").classList.remove("hidden");
+}
+function closeThemeModal() { $("themeModal").classList.add("hidden"); }
+$("themeBtn").onclick = openThemeModal;
+$("themeClose").onclick = closeThemeModal;
+$("themeModal").addEventListener("click", (e) => { if (e.target.id === "themeModal") closeThemeModal(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeThemeModal(); });
 
 /* ---------- End of game ---------- */
 let finaleTimer = null;
@@ -1219,8 +1295,6 @@ $("peekBtn").addEventListener("touchstart", peekOn, { passive: true });
 // Init
 (function init() {
   const cfg = loadConfig();
-  $("themeSelect").innerHTML = Object.entries(THEMES)
-    .map(([id, t]) => `<option value="${id}">${escapeHtml(t.name)}</option>`).join("");
   applyTheme(cfg?.theme);
   const players = cfg?.players?.length ? cfg.players : DEFAULT_PLAYERS;
   // Colors saved from an older palette are swapped for free colors of the current one
