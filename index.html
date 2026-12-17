@@ -124,6 +124,21 @@
     color: var(--trim-light); filter: none; font-family: var(--body);
     text-shadow: 0 0 6px var(--shade), 0 0 14px var(--shade);
   }
+  /* End screen: stays dark and monochrome (silver on black, no colored rings) */
+  [data-theme="gothique"] .finale {
+    background: radial-gradient(ellipse at center, color-mix(in srgb, #1c1422 94%, transparent), color-mix(in srgb, var(--shade) 98%, transparent));
+  }
+  [data-theme="gothique"] .finale-box {
+    border-color: color-mix(in srgb, var(--trim) 70%, transparent);
+    box-shadow: inset 0 0 0 9px var(--surface), inset 0 0 0 10px color-mix(in srgb, var(--trim) 35%, transparent),
+      0 0 0 6px var(--bg), 0 0 0 7px color-mix(in srgb, var(--trim) 50%, transparent),
+      0 0 80px color-mix(in srgb, var(--trim-light) 12%, transparent), 0 30px 70px rgba(0,0,0,.7);
+  }
+  [data-theme="gothique"] .finale-box::before { content: none; }
+  [data-theme="gothique"] .finale-title { color: var(--trim-light); }
+  [data-theme="gothique"] .finale-line { color: var(--muted); }
+  [data-theme="gothique"] .finale-sign b { color: var(--trim-light); }
+  [data-theme="gothique"] .fall { text-shadow: 0 0 8px color-mix(in srgb, var(--trim-light) 25%, transparent); opacity: .75; }
   [data-theme="gothique"] .mascot, [data-theme="gothique"] .bear {
     color: var(--trim-light); font-family: var(--body); font-weight: 400; filter: none;
     text-shadow: 0 0 12px color-mix(in srgb, var(--trim-light) 45%, transparent);
@@ -713,9 +728,9 @@ const THEMES = {
       msgEndLine: "Joyeux anniversaire !",
     },
     burst: ["✦", "☾\uFE0E", "✶", "❦", "✧"],
-    fall: ["❦", "✦", "☾\uFE0E", "✶", "✧", "☽\uFE0E"],
-    fallColors: ["#a68cc0", "#c9a227", "#b56576", "#e9e1cf", "#c9c3d1"],
-    sparkle: ["#c9c3d1", "#a68cc0"],
+    fall: ["✦", "☾\uFE0E", "✶", "✧", "☽\uFE0E"],
+    fallColors: ["#c9c3d1", "#8f8a99", "#6e6878", "#e6e1ea"],   // silver and ash only
+    sparkle: ["#c9c3d1", "#8f8a99"],
     snow: "rgba(185,173,196,.28)",        // faint drifting dust
     garland: false,
     palette: [
