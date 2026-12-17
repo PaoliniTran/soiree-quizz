@@ -6,7 +6,7 @@
 <title>Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,700&family=Lora:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
 <style>
   /* =====================================================================
      THEMES
@@ -14,6 +14,12 @@
      To add a theme: copy a [data-theme] block below, give it a new id,
      change the values, then add a matching entry to THEMES in the script.
      ===================================================================== */
+  /* Derived tokens: default to another token, a theme may override them */
+  :root, [data-theme] {
+    --accent: var(--primary);     /* titles and highlights on surfaces */
+    --on-primary: var(--surface); /* text on primary buttons */
+    --cell-ink: var(--primary);   /* number on hidden cells */
+  }
   :root, [data-theme="noel"] {
     /* Coquette × Ralph Lauren Christmas: tartan, cream paper, gold trims, bows */
     --primary: #6b1a2a;        /* burgundy: buttons, numbers, titles on cream */
@@ -28,6 +34,7 @@
     --trim: #c5a253;           /* gold trims */
     --trim-light: #e3c77a;
     --text: #f5ecda;           /* text on the dark background */
+    --text-soft: #e6d5b8;      /* secondary text on the dark background */
     --ink: #14213d;            /* text on surfaces */
     --muted: #5a3a22;          /* secondary text on surfaces (chocolate) */
     --shade: #0a101e;          /* overlays */
@@ -62,6 +69,7 @@
     --trim: #c9d0dc;
     --trim-light: #9db4f0;
     --text: #f2f4f8;
+    --text-soft: #cfd5df;
     --ink: #1b1f27;
     --muted: #586174;
     --shade: #0d1015;
@@ -73,6 +81,67 @@
     --cell-num-offset: 0;
     --page-bg: radial-gradient(ellipse at 50% 0%, #262c38 0%, #1b1f27 70%);
     --waiting-bg: radial-gradient(ellipse at center, #232833, #0d1015);
+  }
+
+  [data-theme="gothique"] {
+    /* Gothique: velvet black and plum, blood red, antique silver, lace lattice */
+    --primary: #8e1b2b;        /* blood red buttons */
+    --primary-2: #a8243a;
+    --accent: #e0566a;         /* crimson titles, readable on the dark panels */
+    --on-primary: #f6ecef;
+    --bg: #0d0a10;
+    --secondary: #a68cc0;      /* lavender accents */
+    --surface: #1b1520;        /* dark velvet panels */
+    --surface-2: #251d2b;
+    --surface-3: #221a28;
+    --input-border: #43364d;
+    --cell-bg: #2b2330;        /* hidden cell: charcoal plum */
+    --cell-ink: #ddd6e6;       /* silver numbers */
+    --trim: #8f8a99;           /* antique silver */
+    --trim-light: #c9c3d1;
+    --text: #ece6f0;
+    --text-soft: #b9adc4;
+    --ink: #ece6f0;
+    --muted: #ab9db8;
+    --shade: #050307;
+    --radius: 10px;
+    --serif: "Cinzel", "Cormorant Garamond", Georgia, serif;
+    --body: "Cormorant Garamond", Georgia, serif;
+    --ornament: "❦";
+    --cell-deco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 36'%3E%3Cpath d='M63 4.5 A10.5 10.5 0 1 0 63 25.5 A8.2 8.2 0 1 1 63 4.5 Z' fill='%23c9c3d1'/%3E%3Cg fill='%23c9c3d1'%3E%3Cpath d='M72 7 l.9 2.1 2.1.9 -2.1.9 -.9 2.1 -.9-2.1 -2.1-.9 2.1-.9 Z'/%3E%3Ccircle cx='47' cy='9' r='.9'/%3E%3Ccircle cx='21' cy='9' r='.9'/%3E%3Ccircle cx='99' cy='9' r='.9'/%3E%3C/g%3E%3Cg fill='none' stroke='%23c9c3d1' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M44 17 C35 24 26 12 18 17 C12 21 7 18 4 15'/%3E%3Cpath d='M78 17 C87 24 96 12 104 17 C110 21 113 18 116 15'/%3E%3C/g%3E%3C/svg%3E");
+    --cell-num-offset: .14;
+    --page-bg:
+      radial-gradient(ellipse at 50% 0%, color-mix(in srgb, #3a1a40 80%, transparent) 0%, transparent 65%),
+      repeating-linear-gradient(45deg,  transparent 0 22px, color-mix(in srgb, var(--secondary) 6%, transparent) 22px 23px),
+      repeating-linear-gradient(-45deg, transparent 0 22px, color-mix(in srgb, var(--secondary) 6%, transparent) 22px 23px),
+      radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--primary) 25%, transparent), transparent 60%);
+    --waiting-bg: radial-gradient(ellipse at center, #26122b, #060409);
+  }
+  [data-theme="gothique"] body { font-size: 17px; }
+  /* Monochrome glyph ornaments: silver, no emoji drop shadow */
+  [data-theme="gothique"] .reveal-card::before,
+  [data-theme="gothique"] .finale-box::before {
+    color: var(--trim-light); filter: none; font-family: var(--body);
+    text-shadow: 0 0 6px var(--shade), 0 0 14px var(--shade);
+  }
+  /* End screen: stays dark and monochrome (silver on black, no colored rings) */
+  [data-theme="gothique"] .finale {
+    background: radial-gradient(ellipse at center, color-mix(in srgb, #1c1422 94%, transparent), color-mix(in srgb, var(--shade) 98%, transparent));
+  }
+  [data-theme="gothique"] .finale-box {
+    border-color: color-mix(in srgb, var(--trim) 70%, transparent);
+    box-shadow: inset 0 0 0 9px var(--surface), inset 0 0 0 10px color-mix(in srgb, var(--trim) 35%, transparent),
+      0 0 0 6px var(--bg), 0 0 0 7px color-mix(in srgb, var(--trim) 50%, transparent),
+      0 0 80px color-mix(in srgb, var(--trim-light) 12%, transparent), 0 30px 70px rgba(0,0,0,.7);
+  }
+  [data-theme="gothique"] .finale-box::before { content: none; }
+  [data-theme="gothique"] .finale-title { color: var(--trim-light); }
+  [data-theme="gothique"] .finale-line { color: var(--muted); }
+  [data-theme="gothique"] .finale-sign b { color: var(--trim-light); }
+  [data-theme="gothique"] .fall { text-shadow: 0 0 8px color-mix(in srgb, var(--trim-light) 25%, transparent); opacity: .75; }
+  [data-theme="gothique"] .mascot, [data-theme="gothique"] .bear {
+    color: var(--trim-light); font-family: var(--body); font-weight: 400; filter: none;
+    text-shadow: 0 0 12px color-mix(in srgb, var(--trim-light) 45%, transparent);
   }
 
   * { box-sizing: border-box; }
@@ -89,12 +158,13 @@
   .wrap { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 24px; }
   h1 {
     margin: 0; font-family: var(--serif); font-weight: 800; font-size: 2.6rem; letter-spacing: .01em;
-    color: var(--surface); text-shadow: 0 2px 0 rgba(0,0,0,.35);
+    color: var(--text); text-shadow: 0 2px 0 rgba(0,0,0,.35);
   }
   h1 em { font-style: italic; font-weight: 700; color: var(--trim-light); }
   h1 .bear { font-size: .9em; margin-right: 6px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+  .mascot-svg { width: 1.5em; height: .52em; fill: currentColor; vertical-align: middle; overflow: visible; }
   .subtitle {
-    margin: 4px 0 24px; font-style: italic; color: var(--cell-bg); opacity: .9;
+    margin: 4px 0 24px; font-style: italic; color: var(--text-soft); opacity: .9;
     display: flex; align-items: center; gap: 10px;
   }
   .subtitle::after { content: ""; flex: 0 0 120px; height: 1px; background: linear-gradient(90deg, var(--trim), transparent); }
@@ -108,7 +178,7 @@
     border: 1px solid var(--trim); outline: 1px solid color-mix(in srgb, var(--trim) 55%, transparent); outline-offset: -8px;
     box-shadow: 0 14px 30px rgba(0,0,0,.35);
   }
-  .card h2 { margin: 0 0 18px; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.45rem; color: var(--primary); }
+  .card h2 { margin: 0 0 18px; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.45rem; color: var(--accent); }
   .card h2::before { content: var(--ornament) " "; font-style: normal; }
   .player-row { display: grid; grid-template-columns: 44px 1fr 1fr 36px; gap: 8px; margin-bottom: 8px; align-items: center; }
   input[type=text], input[type=number] {
@@ -133,7 +203,7 @@
     position: relative; width: 40px; height: 40px; padding: 0; border-radius: 10px; background: var(--c);
     border: 2px solid transparent; font-size: 1.1rem; font-weight: 900; color: rgba(255,255,255,.9);
   }
-  .palette-pop button:hover:not(:disabled) { background: var(--c); transform: scale(1.12); border-color: var(--bg); }
+  .palette-pop button:hover:not(:disabled) { background: var(--c); transform: scale(1.12); border-color: var(--ink); }
   .palette-pop button.current { border-color: var(--surface); box-shadow: 0 0 0 2px var(--primary); }
   .palette-pop button:disabled { opacity: .22; cursor: not-allowed; }
   .field { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
@@ -149,7 +219,7 @@
   .theme-btn .dots i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); }
   .theme-btn .change { color: var(--muted); font-size: .85rem; font-style: italic; }
   .theme-modal-box { max-width: min(900px, 94vw) !important; width: 100%; }
-  .theme-modal-box h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 1.6rem; color: var(--primary); }
+  .theme-modal-box h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 1.6rem; color: var(--accent); }
   .theme-modal-box .lead { margin: 0 0 20px; color: var(--muted); font-style: italic; font-size: 1rem; }
   .theme-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 20px; }
   .theme-option {
@@ -162,7 +232,7 @@
     display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;
     background: var(--surface); color: var(--ink); font-weight: 600;
   }
-  .theme-option .label small { color: var(--primary); font-weight: 600; }
+  .theme-option .label small { color: var(--accent); font-weight: 600; }
   /* The preview carries its own data-theme, so it is drawn with that theme's variables */
   .tp {
     --cell: 46px;
@@ -171,14 +241,14 @@
   }
   .tp-title { font-family: var(--serif); font-weight: 800; font-size: 1.35rem; color: var(--text); margin-bottom: 2px; }
   .tp-title em { font-style: italic; font-weight: 700; color: var(--trim-light); }
-  .tp-sub { font-size: .72rem; font-style: italic; color: var(--cell-bg); opacity: .85; margin-bottom: 12px; }
+  .tp-sub { font-size: .72rem; font-style: italic; color: var(--text-soft); opacity: .85; margin-bottom: 12px; }
   .tp-cells { display: flex; gap: 6px; margin-bottom: 12px; }
   .tp-cells .cell { width: var(--cell); flex: none; cursor: inherit; box-shadow: inset 0 -2px 0 rgba(0,0,0,.25), 0 3px 6px rgba(0,0,0,.3); }
   .tp-cells .cell:hover { transform: none; }
   .tp-row { display: flex; gap: 6px; align-items: center; }
   .tp-btn {
     font-size: .72rem; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--trim);
-    background: linear-gradient(180deg, var(--primary-2), var(--primary)); color: var(--surface); font-family: var(--serif); font-weight: 600;
+    background: linear-gradient(180deg, var(--primary-2), var(--primary)); color: var(--on-primary); font-family: var(--serif); font-weight: 600;
   }
   .tp-btn.ghost { background: var(--surface); color: var(--ink); }
   body.no-garland .waiting-garland, body.no-garland .garland-bow { display: none; }
@@ -192,7 +262,7 @@
   .msg input { margin-top: 5px; }
   .check { display: flex; gap: 10px; align-items: center; color: var(--muted); margin-bottom: 14px; cursor: pointer; }
   .summary { background: var(--surface-3); border: 1px dashed var(--trim); border-radius: 10px; padding: 14px; margin: 18px 0; line-height: 1.6; }
-  .summary b { color: var(--primary); font-family: var(--serif); font-size: 1.5rem; }
+  .summary b { color: var(--accent); font-family: var(--serif); font-size: 1.5rem; }
 
   button {
     font: inherit; cursor: pointer; border-radius: 999px; padding: 10px 18px;
@@ -202,7 +272,7 @@
   button:hover { background: var(--surface-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--trim) 25%, transparent); }
   button:active { transform: scale(.97); }
   button.primary {
-    background: linear-gradient(180deg, var(--primary-2), var(--primary)); color: var(--surface);
+    background: linear-gradient(180deg, var(--primary-2), var(--primary)); color: var(--on-primary);
     font-family: var(--serif); font-weight: 600; letter-spacing: .02em; border-color: var(--trim-light);
   }
   button.primary:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--primary-2) 85%, white), var(--primary-2)); }
@@ -214,9 +284,9 @@
   /* ---------- Game ---------- */
   .topbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
   .topbar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .status { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--surface); }
+  .status { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--text); }
   .status .count { color: var(--trim-light); font-style: italic; font-variant-numeric: lining-nums tabular-nums; }
-  .progress { height: 4px; background: color-mix(in srgb, var(--surface) 15%, transparent); border-radius: 2px; overflow: hidden; margin-bottom: 18px; }
+  .progress { height: 4px; background: color-mix(in srgb, var(--text) 15%, transparent); border-radius: 2px; overflow: hidden; margin-bottom: 18px; }
   .progress > div { height: 100%; background: linear-gradient(90deg, var(--trim), var(--trim-light)); width: 0; }
 
   body.playing .wrap { max-width: none; }
@@ -231,7 +301,7 @@
     position: relative; aspect-ratio: 1; border-radius: calc(var(--cell) * .1);
     display: flex; align-items: center; justify-content: center;
     font-family: var(--serif); font-size: calc(var(--cell) * .36); font-weight: 800;
-    cursor: pointer; user-select: none; color: var(--primary);
+    cursor: pointer; user-select: none; color: var(--cell-ink);
     background-color: var(--cell-bg);
     border: 2px solid color-mix(in srgb, var(--trim) 75%, transparent);
     box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.35);
@@ -239,7 +309,7 @@
     perspective: 600px;
   }
   .cell .num { position: relative; z-index: 1; line-height: 1; }
-  .cell:not(.shown) .num { color: var(--primary); font-size: calc(var(--cell) * .34); margin-top: calc(var(--cell) * var(--cell-num-offset)); }
+  .cell:not(.shown) .num { color: var(--cell-ink); font-size: calc(var(--cell) * .34); margin-top: calc(var(--cell) * var(--cell-num-offset)); }
   .cell:not(.shown)::before {
     content: ""; position: absolute; left: 50%; top: 6%; transform: translateX(-50%); pointer-events: none;
     width: calc(var(--cell) * .86); height: calc(var(--cell) * .26);
@@ -304,23 +374,23 @@
   .waiting.leaving { opacity: 0; pointer-events: none; }
   .waiting-card {
     /* No card: text sits directly on the dark background, soft tones for a dimmed room */
-    position: relative; z-index: 2; color: var(--cell-bg); max-width: min(900px, 92vw);
+    position: relative; z-index: 2; color: var(--text-soft); max-width: min(900px, 92vw);
     animation: fadeUp 1.4s ease .1s both;
   }
   .waiting-bear { font-size: 4.2rem; line-height: 1; display: inline-block; animation: sway 3.2s ease-in-out infinite; transform-origin: 50% 90%; opacity: .9; }
   @keyframes sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-  .waiting-kicker { margin: 18px 0 6px; font-size: .95rem; letter-spacing: .4em; text-transform: uppercase; color: color-mix(in srgb, var(--cell-bg) 60%, transparent); }
+  .waiting-kicker { margin: 18px 0 6px; font-size: .95rem; letter-spacing: .4em; text-transform: uppercase; color: color-mix(in srgb, var(--text-soft) 60%, transparent); }
   .waiting-title {
     margin: 0; font-family: var(--serif); font-weight: 800; line-height: 1.05; text-shadow: 0 2px 12px rgba(0,0,0,.4);
-    font-size: clamp(3rem, 8vw, 6rem); color: var(--surface);
+    font-size: clamp(3rem, 8vw, 6rem); color: var(--text);
   }
   .waiting-title em { font-style: italic; font-weight: 700; color: var(--trim-light); }
   .waiting-hosts {
-    margin: 14px 0 0; font-family: var(--serif); font-style: italic; font-size: clamp(1.6rem, 3.8vw, 2.6rem); color: var(--cell-bg);
+    margin: 14px 0 0; font-family: var(--serif); font-style: italic; font-size: clamp(1.6rem, 3.8vw, 2.6rem); color: var(--text-soft);
   }
   .waiting-hosts .amp { color: var(--trim); font-style: normal; margin: 0 .15em; }
   .waiting-orn { display: block; margin: 26px auto 20px; color: var(--trim); letter-spacing: .5em; font-size: .95rem; opacity: .8; }
-  .waiting-hint { margin: 0; font-style: italic; color: color-mix(in srgb, var(--cell-bg) 55%, transparent); animation: breathe 2.4s ease-in-out infinite; }
+  .waiting-hint { margin: 0; font-style: italic; color: color-mix(in srgb, var(--text-soft) 55%, transparent); animation: breathe 2.4s ease-in-out infinite; }
   @keyframes breathe { 0%,100% { opacity: .35; } 50% { opacity: .8; } }
   .waiting-garland { position: absolute; top: 0; left: 0; right: 0; height: 70px; z-index: 1; pointer-events: none; }
   .twinkle {
@@ -354,13 +424,13 @@
   @keyframes bearHop { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-14px) rotate(-8deg); } 60% { transform: translateY(0) rotate(6deg); } }
   .finale-title {
     margin: 14px 0 10px; font-family: var(--serif); font-style: italic; font-weight: 700;
-    font-size: clamp(2.4rem, 6.5vw, 4.6rem); line-height: 1.05; color: var(--primary);
+    font-size: clamp(2.4rem, 6.5vw, 4.6rem); line-height: 1.05; color: var(--accent);
   }
   .finale-title .ch { display: inline-block; opacity: 0; transform: translateY(30px) scale(.5); animation: chIn .5s cubic-bezier(.2, 1.6, .4, 1) forwards; animation-delay: calc(.8s + var(--i) * 50ms); }
   .finale-line, .finale-sign, .finale-box .row { opacity: 0; animation: fadeUp .7s ease forwards; }
   .finale-line { font-family: var(--serif); font-size: clamp(1.4rem, 3.4vw, 2.2rem); color: var(--secondary); margin: 6px 0 18px; animation-delay: 2.1s; }
-  .finale-sign { font-size: 1.2rem; font-style: italic; line-height: 1.6; color: var(--bg); margin: 0 0 26px; animation-delay: 2.9s; }
-  .finale-sign b { font-family: var(--serif); font-style: normal; color: var(--primary); font-size: 1.35em; }
+  .finale-sign { font-size: 1.2rem; font-style: italic; line-height: 1.6; color: var(--ink); margin: 0 0 26px; animation-delay: 2.9s; }
+  .finale-sign b { font-family: var(--serif); font-style: normal; color: var(--accent); font-size: 1.35em; }
   .finale-sign { text-align: center; }
   .finale-sign::before { content: "✦  ✦  ✦"; display: block; color: var(--trim); font-style: normal; font-size: .9rem; letter-spacing: .3em; margin-bottom: 8px; white-space: pre; }
   .finale-box .row { display: flex; gap: 12px; justify-content: center; animation-delay: 3.6s; }
@@ -590,7 +660,8 @@ const THEMES = {
     name: "Noël",
     title: ["Quiz de ", "Noël"],          // [plain part, highlighted (italic) part]
     subtitle: "Mémorisez les couleurs… puis trouvez votre thème ✦",
-    mascot: "🧸",
+    mascot: "🧸",                         // emoji or inline SVG (HTML)
+    endIcon: "⭐",                         // on the "Fin de partie" button
     messages: {                            // defaults of the "Messages" fields
       msgKicker: "Ce soir",
       msgEvent: "Dîner de Noël",
@@ -619,6 +690,7 @@ const THEMES = {
     title: ["Soirée ", "Quiz"],
     subtitle: "Mémorisez les couleurs… puis trouvez votre thème",
     mascot: "🎲",
+    endIcon: "⭐",
     messages: {
       msgKicker: "Ce soir",
       msgEvent: "Soirée Quiz",
@@ -642,6 +714,36 @@ const THEMES = {
       { c: "#000000", name: "Noir" },
     ],
   },
+  gothique: {
+    name: "Gothique",
+    title: ["", "Quiz"],
+    subtitle: "Mémorisez les couleurs… puis trouvez votre thème ☾",
+    // No emoji in this theme: silver crescent moon, monochrome glyph decorations
+    mascot: "\u263E\uFE0E",
+    endIcon: "\u2726",
+    messages: {
+      msgKicker: "Ce soir",
+      msgEvent: "Soirée d'anniversaire",
+      msgEndTitle: "Merci d'avoir joué !",
+      msgEndLine: "Joyeux anniversaire !",
+    },
+    burst: ["✦", "☾\uFE0E", "✶", "❦", "✧"],
+    fall: ["✦", "☾\uFE0E", "✶", "✧", "☽\uFE0E"],
+    fallColors: ["#c9c3d1", "#8f8a99", "#6e6878", "#e6e1ea"],   // silver and ash only
+    sparkle: ["#c9c3d1", "#8f8a99"],
+    snow: "rgba(185,173,196,.28)",        // faint drifting dust
+    garland: false,
+    palette: [
+      { c: "#c9a227", name: "Or vieilli" },
+      { c: "#243b6b", name: "Cobalt" },
+      { c: "#b56576", name: "Rose ancien" },
+      { c: "#8a0303", name: "Rouge sang" },
+      { c: "#9ec9d9", name: "Bleu glacier" },
+      { c: "#7b2cbf", name: "Violet" },
+      { c: "#d8c9a3", name: "Ivoire" },
+      { c: "#9d7fb8", name: "Lavande" },
+    ],
+  },
 };
 const DEFAULT_THEME = "noel";
 let THEME = THEMES[DEFAULT_THEME];
@@ -663,7 +765,8 @@ function applyTheme(id) {
   $("appTitle").innerHTML = `<span class="bear">${THEME.mascot}</span>${escapeHtml(plain)}<em>${escapeHtml(hi)}</em>`;
   $("appSubtitle").textContent = THEME.subtitle;
   document.title = plain + hi;
-  document.querySelectorAll(".mascot").forEach((el) => (el.textContent = THEME.mascot));
+  document.querySelectorAll(".mascot").forEach((el) => (el.innerHTML = THEME.mascot));
+  $("endBtn").textContent = `${THEME.endIcon} Fin de partie`;
   Object.entries(THEME.messages).forEach(([k, v]) => ($(k).dataset.default = v));
   document.body.classList.toggle("no-garland", !THEME.garland);
 }
